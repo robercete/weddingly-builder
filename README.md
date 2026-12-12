@@ -103,8 +103,9 @@ translation service or API key is required.
 The repository includes a `render.yaml` Blueprint. Fork the repository, create
 a Blueprint in Render from your fork, and provide `DATABASE_URL` plus the
 Cloudinary environment variables when prompted. The Blueprint builds the app,
-applies pending Prisma migrations, and starts the Node server. Render provides
-a public `onrender.com` URL; a custom domain can be added later.
+applies pending Prisma migrations, and starts the Node server on Render's
+public interface. Render provides a public `onrender.com` URL; a custom domain
+can be added later.
 
 ## 🏃 Development
 
