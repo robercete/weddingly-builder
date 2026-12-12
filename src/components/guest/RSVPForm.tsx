@@ -6,20 +6,28 @@ import { toast } from 'sonner';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
+import {
+  guestCopy,
+  useGuestLanguage,
+  type GuestLanguage,
+} from './GuestLanguageContext';
 
-const rsvpSchema = z.object({
-  fullName: z.string().min(1, 'Name is required'),
-  email: z
-    .string()
-    .email('Invalid email')
-    .optional()
-    .or(z.literal('')),
-  attending: z.enum(['yes', 'no']),
-  dietaryRestrictions: z.string().optional(),
-  message: z.string().optional(),
-});
+const createRsvpSchema = (language: GuestLanguage) =>
+  z.object({
+    fullName: z.string().min(1, guestCopy[language].required),
+    email: z
+      .string()
+      .email(guestCopy[language].invalidEmail)
+      .optional()
+      .or(z.literal('')),
+    attending: z.enum(['yes', 'no'], {
+      required_error: guestCopy[language].required,
+    }),
+    dietaryRestrictions: z.string().optional(),
+    message: z.string().optional(),
+  });
 
-type RSVPFormData = z.infer<typeof rsvpSchema>;
+type RSVPFormData = z.infer<ReturnType<typeof createRsvpSchema>>;
 
 interface RSVPFormProps {
   siteSlug: string;
@@ -34,6 +42,7 @@ export function RSVPForm({
   accentColor = '#9b7e7e',
   guestName,
 }: RSVPFormProps) {
+  const { language, copy } = useGuestLanguage();
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,7 +52,7 @@ export function RSVPForm({
     watch,
     formState: { errors },
   } = useForm<RSVPFormData>({
-    resolver: zodResolver(rsvpSchema),
+    resolver: zodResolver(createRsvpSchema(language)),
     defaultValues: {
       fullName: guestName || '',
     },
@@ -67,16 +76,16 @@ export function RSVPForm({
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to submit RSVP');
+        throw new Error(errorData.error || copy.rsvpSubmitError);
       }
 
       setSubmitted(true);
-      toast.success('RSVP submitted successfully!');
+      toast.success(copy.rsvpSubmitSuccess);
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : 'Failed to submit RSVP';
+          : copy.rsvpSubmitError;
       toast.error(message);
     } finally {
       setIsSubmitting(false);
@@ -103,11 +112,10 @@ export function RSVPForm({
             className="text-2xl font-bold mb-2"
             style={{ color: accentColor }}
           >
-            Thank You!
+            {copy.thankYou}
           </h3>
           <p className="text-gray-600">
-            We've received your RSVP. We can't wait to celebrate with
-            you!
+            {copy.rsvpReceived}
           </p>
         </div>
       </div>
@@ -119,11 +127,11 @@ export function RSVPForm({
       {/* Full Name */}
       <div>
         <label className="block text-sm font-medium mb-2">
-          Full Name <span className="text-red-500">*</span>
+          {copy.fullName} <span className="text-red-500">*</span>
         </label>
         <Input
           {...register('fullName')}
-          placeholder="Your full name"
+          placeholder={copy.yourFullName}
           className="w-full"
         />
         {errors.fullName && (
@@ -136,7 +144,7 @@ export function RSVPForm({
       {/* Email */}
       <div>
         <label className="block text-sm font-medium mb-2">
-          Email (Optional)
+          {copy.emailOptional}
         </label>
         <Input
           {...register('email')}
@@ -154,7 +162,7 @@ export function RSVPForm({
       {/* Attending */}
       <div>
         <label className="block text-sm font-medium mb-3">
-          Will you be attending?{' '}
+          {copy.willAttend}{' '}
           <span className="text-red-500">*</span>
         </label>
         <div className="flex gap-4">
@@ -166,7 +174,7 @@ export function RSVPForm({
               className="mr-2 h-4 w-4"
               style={{ accentColor }}
             />
-            <span className="text-sm">Yes, I'll be there!</span>
+            <span className="text-sm">{copy.attendingYes}</span>
           </label>
           <label className="flex items-center flex-1">
             <input
@@ -176,7 +184,7 @@ export function RSVPForm({
               className="mr-2 h-4 w-4"
               style={{ accentColor }}
             />
-            <span className="text-sm">Sorry, can't make it</span>
+            <span className="text-sm">{copy.attendingNo}</span>
           </label>
         </div>
         {errors.attending && (
@@ -190,11 +198,11 @@ export function RSVPForm({
       {attending === 'yes' && (
         <div>
           <label className="block text-sm font-medium mb-2">
-            Dietary Restrictions (Optional)
+            {copy.dietaryRestrictions}
           </label>
           <Input
             {...register('dietaryRestrictions')}
-            placeholder="Any allergies or dietary needs?"
+            placeholder={copy.dietaryPlaceholder}
             className="w-full"
           />
         </div>
@@ -203,11 +211,11 @@ export function RSVPForm({
       {/* Message */}
       <div>
         <label className="block text-sm font-medium mb-2">
-          Message for the Couple (Optional)
+          {copy.messageForCouple}
         </label>
         <Textarea
           {...register('message')}
-          placeholder="Share your warm wishes..."
+          placeholder={copy.messagePlaceholder}
           className="w-full min-h-[100px]"
         />
       </div>
@@ -221,7 +229,7 @@ export function RSVPForm({
           backgroundColor: accentColor,
         }}
       >
-        {isSubmitting ? 'Submitting...' : 'Submit RSVP'}
+        {isSubmitting ? copy.submitting : copy.submitRsvp}
       </Button>
     </form>
   );

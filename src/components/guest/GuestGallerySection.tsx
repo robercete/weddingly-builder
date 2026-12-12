@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useGuestLanguage } from './GuestLanguageContext';
 
 interface GallerySectionProps {
   galleryTitle?: string;
@@ -13,11 +14,16 @@ export function GuestGallerySection({
   primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
 }: GallerySectionProps) {
+  const { language, copy } = useGuestLanguage();
   const [selectedImage, setSelectedImage] = useState<string | null>(
     null,
   );
 
   if (!galleryImages || galleryImages.length === 0) return null;
+  const title =
+    language === 'es' && galleryTitle === 'Our Gallery'
+      ? copy.ourGallery
+      : galleryTitle;
 
   const getGridLayout = (count: number) => {
     // Smart layout based on image count
@@ -52,7 +58,7 @@ export function GuestGallerySection({
               color: '#333',
             }}
           >
-            {galleryTitle}
+            {title}
           </h2>
 
           <div
@@ -71,7 +77,7 @@ export function GuestGallerySection({
               >
                 <img
                   src={image}
-                  alt={`Gallery image ${index + 1}`}
+                  alt={`${copy.galleryImage} ${index + 1}`}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
@@ -90,13 +96,13 @@ export function GuestGallerySection({
           <button
             onClick={() => setSelectedImage(null)}
             className="absolute top-4 right-4 text-white text-4xl hover:text-gray-300 transition-colors"
-            aria-label="Close"
+            aria-label={copy.close}
           >
             ×
           </button>
           <img
             src={selectedImage}
-            alt="Full size"
+            alt={copy.fullSize}
             className="max-w-full max-h-full object-contain"
             onClick={(e) => e.stopPropagation()}
           />

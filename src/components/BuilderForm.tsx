@@ -53,19 +53,24 @@ export default function BuilderForm({
       // Story Section
       storyEnabled: initialData?.storyEnabled ?? true,
       storyTitle: initialData?.storyTitle || 'Our Story',
+      storyTitleEn: initialData?.storyTitleEn || '',
       storyText: initialData?.storyText || '',
+      storyTextEn: initialData?.storyTextEn || '',
       storyImage1Url: initialData?.storyImage1Url || '',
       storyImage2Url: initialData?.storyImage2Url || '',
 
       // Gallery Section
       galleryEnabled: initialData?.galleryEnabled ?? false,
       galleryTitle: initialData?.galleryTitle || 'Our Gallery',
+      galleryTitleEn: initialData?.galleryTitleEn || '',
       galleryImages: initialData?.galleryImages || [],
 
       // Registry Section
       registryEnabled: initialData?.registryEnabled ?? true,
       registryTitle: initialData?.registryTitle || 'Gift Registry',
+      registryTitleEn: initialData?.registryTitleEn || '',
       registryText: initialData?.registryText || '',
+      registryTextEn: initialData?.registryTextEn || '',
 
       // Music Section
       musicEnabled: initialData?.musicEnabled ?? true,
@@ -79,9 +84,15 @@ export default function BuilderForm({
 
       // Events
       events:
-        initialData?.events?.map((e) => ({
-          ...e,
-          date: new Date(e.date),
+        initialData?.events?.map((event) => ({
+          id: event.id,
+          title: event.title,
+          titleEn: event.titleEn || '',
+          date: new Date(event.date),
+          time: event.time,
+          location: event.location,
+          locationEn: event.locationEn || '',
+          address: event.address,
         })) || [],
     },
   });
@@ -118,15 +129,20 @@ export default function BuilderForm({
         heroImageUrl: initialData.heroImageUrl || '',
         storyEnabled: initialData.storyEnabled ?? true,
         storyTitle: initialData.storyTitle || 'Our Story',
+        storyTitleEn: initialData.storyTitleEn || '',
         storyText: initialData.storyText || '',
+        storyTextEn: initialData.storyTextEn || '',
         storyImage1Url: initialData.storyImage1Url || '',
         storyImage2Url: initialData.storyImage2Url || '',
         galleryEnabled: initialData.galleryEnabled ?? false,
         galleryTitle: initialData.galleryTitle || 'Our Gallery',
+        galleryTitleEn: initialData.galleryTitleEn || '',
         galleryImages: initialData.galleryImages || [],
         registryEnabled: initialData.registryEnabled ?? true,
         registryTitle: initialData.registryTitle || 'Gift Registry',
+        registryTitleEn: initialData.registryTitleEn || '',
         registryText: initialData.registryText || '',
+        registryTextEn: initialData.registryTextEn || '',
         musicEnabled: initialData.musicEnabled ?? true,
         musicUrl: initialData.musicUrl || '',
         musicTitle: initialData.musicTitle || '',
@@ -134,9 +150,15 @@ export default function BuilderForm({
         slug: initialData.slug || '',
         password: initialData.password || '',
         events:
-          initialData.events?.map((e) => ({
-            ...e,
-            date: new Date(e.date),
+          initialData.events?.map((event) => ({
+            id: event.id,
+            title: event.title,
+            titleEn: event.titleEn || '',
+            date: new Date(event.date),
+            time: event.time,
+            location: event.location,
+            locationEn: event.locationEn || '',
+            address: event.address,
           })) || [],
       });
     }

@@ -38,7 +38,8 @@ export function StorySection({
           <div>
             <CardTitle>Our Story</CardTitle>
             <CardDescription>
-              Share your love story with your guests
+              Fill in Spanish and English versions. If English is blank,
+              guests will see the Spanish text.
             </CardDescription>
           </div>
           <Controller
@@ -61,7 +62,7 @@ export function StorySection({
       {storyEnabled && (
         <CardContent className="space-y-4">
           <FormField
-            label="Section Title"
+            label="Section Title (Spanish)"
             name="storyTitle"
             register={register}
             errors={errors}
@@ -69,9 +70,26 @@ export function StorySection({
           />
 
           <FormField
-            label="Your Story"
+            label="Section Title (English)"
+            name="storyTitleEn"
+            register={register}
+            errors={errors}
+          />
+
+          <FormField
+            label="Your Story (Spanish)"
             name="storyText"
             placeholder="Tell your story..."
+            register={register}
+            errors={errors}
+            multiline
+            rows={6}
+          />
+
+          <FormField
+            label="Your Story (English)"
+            name="storyTextEn"
+            placeholder="Write the English version..."
             register={register}
             errors={errors}
             multiline

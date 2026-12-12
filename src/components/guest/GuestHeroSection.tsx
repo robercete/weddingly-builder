@@ -1,3 +1,5 @@
+import { useGuestLanguage } from './GuestLanguageContext';
+
 interface HeroSectionProps {
   brideName?: string;
   groomName?: string;
@@ -17,10 +19,12 @@ export function GuestHeroSection({
   headingFont = 'Playfair Display',
   guestName,
 }: HeroSectionProps) {
+  const { language, copy } = useGuestLanguage();
+
   const formatDate = (date: Date | string | null | undefined) => {
     if (!date) return '';
     const d = typeof date === 'string' ? new Date(date) : date;
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -53,7 +57,7 @@ export function GuestHeroSection({
                 fontFamily: headingFont,
               }}
             >
-              Dear {guestName},
+              {copy.dear} {guestName},
             </p>
           )}
 
@@ -67,7 +71,7 @@ export function GuestHeroSection({
               color: heroImageUrl ? '#ffffff' : '#666',
             }}
           >
-            You are cordially invited to the wedding of
+            {copy.invitedToWedding}
           </p>
 
           {/* Decorative element */}

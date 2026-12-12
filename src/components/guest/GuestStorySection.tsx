@@ -1,3 +1,5 @@
+import { useGuestLanguage } from './GuestLanguageContext';
+
 interface StorySectionProps {
   storyTitle?: string;
   storyText?: string;
@@ -17,7 +19,12 @@ export function GuestStorySection({
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: StorySectionProps) {
+  const { language, copy } = useGuestLanguage();
   if (!storyText && !storyImage1Url && !storyImage2Url) return null;
+  const title =
+    language === 'es' && storyTitle === 'Our Story'
+      ? copy.ourStory
+      : storyTitle;
 
   return (
     <section
@@ -32,7 +39,7 @@ export function GuestStorySection({
             color: '#333',
           }}
         >
-          {storyTitle}
+          {title}
         </h2>
 
         <div className="grid gap-8 sm:gap-12">

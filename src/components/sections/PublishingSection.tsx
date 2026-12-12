@@ -36,13 +36,15 @@ export function PublishingSection({
     if (typeof window !== 'undefined') {
       return window.location.origin;
     }
-    return 'https://theevermore.com';
+    return '';
   };
 
+  const baseUrl = getBaseUrl();
+
   const generatePersonalizedUrl = (guestName: string) => {
-    if (!slug || !guestName.trim()) return '';
+    if (!baseUrl || !slug || !guestName.trim()) return '';
     const encodedName = encodeURIComponent(guestName.trim());
-    return `${getBaseUrl()}/${slug}?to=${encodedName}`;
+    return `${baseUrl}/${slug}?to=${encodedName}`;
   };
 
   const copyToClipboard = async (text: string) => {
@@ -60,7 +62,8 @@ export function PublishingSection({
       <CardHeader>
         <CardTitle>Publishing Settings</CardTitle>
         <CardDescription>
-          Configure your wedding website URL and security
+          Configure your wedding URL and security. Add English translations
+          in each section; any blank English field will use its Spanish version.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -70,7 +73,7 @@ export function PublishingSection({
           </label>
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">
-              theevermore.com/
+              {baseUrl ? `${baseUrl}/` : ''}
             </span>
             <Input
               {...register('slug')}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
+import { useGuestLanguage } from './GuestLanguageContext';
 
 interface PasswordPromptProps {
   onSubmit: (password: string) => void;
@@ -15,6 +16,7 @@ export function PasswordPrompt({
   primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
 }: PasswordPromptProps) {
+  const { copy } = useGuestLanguage();
   const [password, setPassword] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -38,10 +40,10 @@ export function PasswordPrompt({
             🔒
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
-            Password Protected
+            {copy.passwordProtected}
           </h1>
           <p className="text-gray-600">
-            Please enter the password to view this wedding website
+            {copy.passwordInstructions}
           </p>
         </div>
 
@@ -51,7 +53,7 @@ export function PasswordPrompt({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
+              placeholder={copy.enterPassword}
               className="w-full text-center text-lg"
               autoFocus
             />
@@ -69,7 +71,7 @@ export function PasswordPrompt({
               backgroundColor: primaryColor,
             }}
           >
-            Enter
+            {copy.enter}
           </Button>
         </form>
       </div>

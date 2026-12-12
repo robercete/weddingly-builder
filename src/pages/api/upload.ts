@@ -64,12 +64,26 @@ export const POST: APIRoute = async (context) => {
 
     // Upload to Cloudinary
     const resourceType = isAudio ? 'video' : 'image'; // Cloudinary uses 'video' for audio
+    const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const apiKey = import.meta.env.PUBLIC_CLOUDINARY_API_KEY;
+
+    if (!cloudName || !apiKey) {
+      return new Response(
+        JSON.stringify({ error: 'Cloudinary is not configured' }),
+        {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
     const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${
-      import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME
+      cloudName
     }/${resourceType}/upload`;
 
     const cloudinaryFormData = new FormData();
     cloudinaryFormData.append('file', dataUri);
+    cloudinaryFormData.append('api_key', apiKey);
     cloudinaryFormData.append('upload_preset', 'weddingly'); // We'll need to create this preset
     cloudinaryFormData.append('folder', 'weddingly-builder');
 

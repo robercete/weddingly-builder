@@ -12,6 +12,42 @@ import { FloatingDecorations } from './decorations/FloatingDecorations';
 import { CornerDecorations } from './decorations/CornerDecorations';
 import { SectionDivider } from './decorations/SectionDivider';
 import { MusicPlayer } from './MusicPlayer';
+import {
+  GuestLanguageProvider,
+  guestCopy,
+  type GuestLanguage,
+} from './GuestLanguageContext';
+
+function LanguageSelector({
+  language,
+  onChange,
+}: {
+  language: GuestLanguage;
+  onChange: (language: GuestLanguage) => void;
+}) {
+  return (
+    <nav
+      aria-label={guestCopy[language].language}
+      className="fixed top-4 right-4 z-[10000] flex gap-1 rounded-full bg-white/95 p-1 shadow-lg"
+    >
+      {(['es', 'en'] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={language === option}
+          onClick={() => onChange(option)}
+          className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+            language === option
+              ? 'bg-gray-900 text-white'
+              : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          {option === 'es' ? 'Español' : 'English'}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 interface WeddingSite {
   id: string;
@@ -29,15 +65,20 @@ interface WeddingSite {
   heroImageUrl?: string;
   storyEnabled: boolean;
   storyTitle: string;
+  storyTitleEn?: string | null;
   storyText?: string;
+  storyTextEn?: string | null;
   storyImage1Url?: string;
   storyImage2Url?: string;
   galleryEnabled: boolean;
   galleryTitle: string;
+  galleryTitleEn?: string | null;
   galleryImages: string[];
   registryEnabled: boolean;
   registryTitle: string;
+  registryTitleEn?: string | null;
   registryText?: string;
+  registryTextEn?: string | null;
   musicEnabled: boolean;
   musicUrl?: string;
   musicTitle?: string;
@@ -45,9 +86,11 @@ interface WeddingSite {
   events: Array<{
     id: string;
     title: string;
+    titleEn?: string | null;
     date: string;
     time: string;
     location: string;
+    locationEn?: string | null;
     address: string;
   }>;
 }
@@ -58,6 +101,7 @@ interface GuestPageProps {
 
 export default function GuestPage({ slug }: GuestPageProps) {
   const [loading, setLoading] = useState(true);
+  const [language, setLanguage] = useState<GuestLanguage>('es');
   const [error, setError] = useState<string | null>(null);
   const [requiresPassword, setRequiresPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(
@@ -68,6 +112,7 @@ export default function GuestPage({ slug }: GuestPageProps) {
   );
   const [guestName, setGuestName] = useState<string | null>(null);
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const copy = guestCopy[language];
 
   const handleEnvelopeOpen = () => {
     setEnvelopeOpened(true);
@@ -123,11 +168,11 @@ export default function GuestPage({ slug }: GuestPageProps) {
 
       if (!response.ok) {
         if (response.status === 404) {
-          setError('Wedding site not found');
+          setError(copy.notFound);
         } else if (response.status === 403) {
-          setError('This wedding site is not published yet');
+          setError(copy.notPublished);
         } else {
-          setError(data.error || 'Failed to load wedding site');
+          setError(data.error || copy.loadError);
         }
         setLoading(false);
         return;
@@ -141,9 +186,13 @@ export default function GuestPage({ slug }: GuestPageProps) {
         setLoading(false);
       }
     } catch (err) {
-      setError('Failed to load wedding site');
+      setError(copy.loadError);
       setLoading(false);
     }
+  };
+
+  const handleLanguageChange = (targetLanguage: GuestLanguage) => {
+    setLanguage(targetLanguage);
   };
 
   const handlePasswordSubmit = async (password: string) => {
@@ -159,7 +208,7 @@ export default function GuestPage({ slug }: GuestPageProps) {
       const data = await response.json();
 
       if (!response.ok) {
-        setPasswordError(data.error || 'Incorrect password');
+        setPasswordError(data.error || copy.incorrectPassword);
         return;
       }
 
@@ -167,43 +216,53 @@ export default function GuestPage({ slug }: GuestPageProps) {
       setRequiresPassword(false);
       setPasswordError(null);
     } catch (err) {
-      setPasswordError('Failed to verify password');
+      setPasswordError(copy.passwordVerificationFailed);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-4xl mb-4">💒</div>
-          <p className="text-gray-600">Loading...</p>
+      <GuestLanguageProvider language={language}>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-4xl mb-4">💒</div>
+            <p className="text-gray-600">{copy.loading}</p>
+          </div>
         </div>
-      </div>
+      </GuestLanguageProvider>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="text-center max-w-md">
-          <div className="text-6xl mb-4">😔</div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Oops!
-          </h1>
-          <p className="text-gray-600">{error}</p>
+      <GuestLanguageProvider language={language}>
+        <div className="min-h-screen flex items-center justify-center px-4">
+          <div className="text-center max-w-md">
+            <div className="text-6xl mb-4">😔</div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              {copy.errorTitle}
+            </h1>
+            <p className="text-gray-600">{error}</p>
+          </div>
         </div>
-      </div>
+      </GuestLanguageProvider>
     );
   }
 
   if (requiresPassword) {
     return (
-      <PasswordPrompt
-        onSubmit={handlePasswordSubmit}
-        error={passwordError || undefined}
-        primaryColor={weddingSite?.primaryColor}
-        headingFont={weddingSite?.headingFont}
-      />
+      <GuestLanguageProvider language={language}>
+        <LanguageSelector
+          language={language}
+          onChange={handleLanguageChange}
+        />
+        <PasswordPrompt
+          onSubmit={handlePasswordSubmit}
+          error={passwordError || undefined}
+          primaryColor={weddingSite?.primaryColor}
+          headingFont={weddingSite?.headingFont}
+        />
+      </GuestLanguageProvider>
     );
   }
 
@@ -211,15 +270,46 @@ export default function GuestPage({ slug }: GuestPageProps) {
     return null;
   }
 
+  const displayedSite =
+    language === 'en'
+      ? {
+          ...weddingSite,
+          storyTitle:
+            weddingSite.storyTitleEn?.trim() || weddingSite.storyTitle,
+          storyText:
+            weddingSite.storyTextEn?.trim() || weddingSite.storyText,
+          galleryTitle:
+            weddingSite.galleryTitleEn?.trim() ||
+            weddingSite.galleryTitle,
+          registryTitle:
+            weddingSite.registryTitleEn?.trim() ||
+            weddingSite.registryTitle,
+          registryText:
+            weddingSite.registryTextEn?.trim() ||
+            weddingSite.registryText,
+          events: weddingSite.events.map((event) => {
+            return {
+              ...event,
+              title: event.titleEn?.trim() || event.title,
+              location: event.locationEn?.trim() || event.location,
+            };
+          }),
+        }
+      : weddingSite;
+
   return (
-    <>
+    <GuestLanguageProvider language={language}>
+      <LanguageSelector
+        language={language}
+        onChange={handleLanguageChange}
+      />
       {/* Music Player - Always shown if enabled */}
-      {weddingSite.musicEnabled && weddingSite.musicUrl && (
+      {displayedSite.musicEnabled && displayedSite.musicUrl && (
         <MusicPlayer
-          musicUrl={weddingSite.musicUrl}
-          musicTitle={weddingSite.musicTitle}
-          musicArtist={weddingSite.musicArtist}
-          primaryColor={weddingSite.primaryColor}
+          musicUrl={displayedSite.musicUrl}
+          musicTitle={displayedSite.musicTitle}
+          musicArtist={displayedSite.musicArtist}
+          primaryColor={displayedSite.primaryColor}
           onUserInteraction={handleEnvelopeOpen}
         />
       )}
@@ -233,12 +323,12 @@ export default function GuestPage({ slug }: GuestPageProps) {
             transition={{ duration: 0.8 }}
           >
             <EnvelopeInvitation
-              brideName={weddingSite.brideName}
-              groomName={weddingSite.groomName}
+              brideName={displayedSite.brideName}
+              groomName={displayedSite.groomName}
               guestName={guestName || undefined}
-              primaryColor={weddingSite.primaryColor}
-              secondaryColor={weddingSite.secondaryColor}
-              headingFont={weddingSite.headingFont}
+              primaryColor={displayedSite.primaryColor}
+              secondaryColor={displayedSite.secondaryColor}
+              headingFont={displayedSite.headingFont}
               onOpen={handleEnvelopeOpen}
             />
           </motion.div>
@@ -253,109 +343,109 @@ export default function GuestPage({ slug }: GuestPageProps) {
           transition={{ duration: 0.8 }}
           className="relative"
           style={{
-            fontFamily: weddingSite.bodyFont,
+            fontFamily: displayedSite.bodyFont,
           }}
         >
           {/* Floating Decorations */}
           <FloatingDecorations
-            primaryColor={weddingSite.primaryColor}
-            secondaryColor={weddingSite.secondaryColor}
-            accentColor={weddingSite.accentColor}
+            primaryColor={displayedSite.primaryColor}
+            secondaryColor={displayedSite.secondaryColor}
+            accentColor={displayedSite.accentColor}
           />
 
           {/* Content with higher z-index */}
           <div className="relative z-10">
             {/* Hero Section */}
-            {weddingSite.heroEnabled && (
+            {displayedSite.heroEnabled && (
               <ScrollAnimationWrapper delay={0.2}>
                 <GuestHeroSection
-                  brideName={weddingSite.brideName}
-                  groomName={weddingSite.groomName}
-                  weddingDate={weddingSite.weddingDate}
-                  heroImageUrl={weddingSite.heroImageUrl}
-                  primaryColor={weddingSite.primaryColor}
-                  headingFont={weddingSite.headingFont}
+                  brideName={displayedSite.brideName}
+                  groomName={displayedSite.groomName}
+                  weddingDate={displayedSite.weddingDate}
+                  heroImageUrl={displayedSite.heroImageUrl}
+                  primaryColor={displayedSite.primaryColor}
+                  headingFont={displayedSite.headingFont}
                   guestName={guestName || undefined}
                 />
               </ScrollAnimationWrapper>
             )}
             {/* Divider */}
-            {weddingSite.heroEnabled &&
-              weddingSite.events &&
-              weddingSite.events.length > 0 && (
+            {displayedSite.heroEnabled &&
+              displayedSite.events &&
+              displayedSite.events.length > 0 && (
                 <SectionDivider
-                  primaryColor={weddingSite.primaryColor}
-                  accentColor={weddingSite.accentColor}
+                  primaryColor={displayedSite.primaryColor}
+                  accentColor={displayedSite.accentColor}
                 />
               )}
             {/* Events Section */}
-            {weddingSite.events && weddingSite.events.length > 0 && (
+            {displayedSite.events && displayedSite.events.length > 0 && (
               <ScrollAnimationWrapper>
                 <GuestEventsSection
-                  events={weddingSite.events}
-                  primaryColor={weddingSite.primaryColor}
-                  secondaryColor={weddingSite.secondaryColor}
-                  headingFont={weddingSite.headingFont}
-                  bodyFont={weddingSite.bodyFont}
+                  events={displayedSite.events}
+                  primaryColor={displayedSite.primaryColor}
+                  secondaryColor={displayedSite.secondaryColor}
+                  headingFont={displayedSite.headingFont}
+                  bodyFont={displayedSite.bodyFont}
                 />
               </ScrollAnimationWrapper>
             )}
             {/* Divider */}
-            {weddingSite.storyEnabled && (
+            {displayedSite.storyEnabled && (
               <SectionDivider
-                primaryColor={weddingSite.primaryColor}
-                accentColor={weddingSite.accentColor}
+                primaryColor={displayedSite.primaryColor}
+                accentColor={displayedSite.accentColor}
               />
             )}
             {/* Story Section */}
-            {weddingSite.storyEnabled && (
+            {displayedSite.storyEnabled && (
               <ScrollAnimationWrapper>
                 <GuestStorySection
-                  storyTitle={weddingSite.storyTitle}
-                  storyText={weddingSite.storyText}
-                  storyImage1Url={weddingSite.storyImage1Url}
-                  storyImage2Url={weddingSite.storyImage2Url}
-                  primaryColor={weddingSite.primaryColor}
-                  headingFont={weddingSite.headingFont}
-                  bodyFont={weddingSite.bodyFont}
+                  storyTitle={displayedSite.storyTitle}
+                  storyText={displayedSite.storyText}
+                  storyImage1Url={displayedSite.storyImage1Url}
+                  storyImage2Url={displayedSite.storyImage2Url}
+                  primaryColor={displayedSite.primaryColor}
+                  headingFont={displayedSite.headingFont}
+                  bodyFont={displayedSite.bodyFont}
                 />
               </ScrollAnimationWrapper>
             )}
             {/* Divider */}
-            {weddingSite.galleryEnabled && (
+            {displayedSite.galleryEnabled && (
               <SectionDivider
-                primaryColor={weddingSite.primaryColor}
-                accentColor={weddingSite.accentColor}
+                primaryColor={displayedSite.primaryColor}
+                accentColor={displayedSite.accentColor}
               />
             )}
             {/* Gallery Section */}
-            {weddingSite.galleryEnabled && (
+            {displayedSite.galleryEnabled && (
               <ScrollAnimationWrapper>
                 <GuestGallerySection
-                  galleryTitle={weddingSite.galleryTitle}
-                  galleryImages={weddingSite.galleryImages}
-                  primaryColor={weddingSite.primaryColor}
-                  headingFont={weddingSite.headingFont}
+                  galleryTitle={displayedSite.galleryTitle}
+                  galleryImages={displayedSite.galleryImages}
+                  primaryColor={displayedSite.primaryColor}
+                  headingFont={displayedSite.headingFont}
                 />
               </ScrollAnimationWrapper>
             )}
             {/* Divider */}
-            {weddingSite.registryEnabled && (
+            {displayedSite.registryEnabled && (
               <SectionDivider
-                primaryColor={weddingSite.primaryColor}
-                accentColor={weddingSite.accentColor}
+                primaryColor={displayedSite.primaryColor}
+                accentColor={displayedSite.accentColor}
               />
             )}{' '}
             {/* Registry Section */}
-            {weddingSite.registryEnabled && (
+            {displayedSite.registryEnabled && (
               <ScrollAnimationWrapper>
                 <GuestRegistrySection
-                  registryTitle={weddingSite.registryTitle}
-                  registryText={weddingSite.registryText}
-                  primaryColor={weddingSite.primaryColor}
-                  secondaryColor={weddingSite.secondaryColor}
-                  headingFont={weddingSite.headingFont}
-                  bodyFont={weddingSite.bodyFont}
+                  registryTitle={displayedSite.registryTitle}
+                  registryText={displayedSite.registryText}
+                  primaryColor={displayedSite.primaryColor}
+                  secondaryColor={displayedSite.secondaryColor}
+                  headingFont={displayedSite.headingFont}
+                  bodyFont={displayedSite.bodyFont}
                 />
               </ScrollAnimationWrapper>
             )}
@@ -364,24 +454,24 @@ export default function GuestPage({ slug }: GuestPageProps) {
               <section
                 className="relative py-16 px-4 sm:py-16 overflow-hidden"
                 style={{
-                  backgroundColor: `${weddingSite.accentColor}15`,
+                  backgroundColor: `${displayedSite.accentColor}15`,
                 }}
               >
                 {/* Corner Decorations */}
                 <CornerDecorations
-                  primaryColor={weddingSite.primaryColor}
-                  secondaryColor={weddingSite.secondaryColor}
+                  primaryColor={displayedSite.primaryColor}
+                  secondaryColor={displayedSite.secondaryColor}
                 />
 
                 <div className="max-w-2xl mx-auto relative z-10">
                   <h2
                     className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-8 sm:mb-12"
                     style={{
-                      fontFamily: weddingSite.headingFont,
+                      fontFamily: displayedSite.headingFont,
                       color: '#333',
                     }}
                   >
-                    RSVP
+                    {copy.rsvp}
                   </h2>
 
                   <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8 relative overflow-hidden">
@@ -389,21 +479,21 @@ export default function GuestPage({ slug }: GuestPageProps) {
                     <div
                       className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-5 blur-2xl"
                       style={{
-                        backgroundColor: weddingSite.primaryColor,
+                        backgroundColor: displayedSite.primaryColor,
                       }}
                     />
                     <div
                       className="absolute bottom-0 left-0 w-32 h-32 rounded-full opacity-5 blur-2xl"
                       style={{
-                        backgroundColor: weddingSite.accentColor,
+                        backgroundColor: displayedSite.accentColor,
                       }}
                     />
 
                     <div className="relative z-10">
                       <RSVPForm
-                        siteSlug={weddingSite.slug}
-                        primaryColor={weddingSite.primaryColor}
-                        accentColor={weddingSite.accentColor}
+                        siteSlug={displayedSite.slug}
+                        primaryColor={displayedSite.primaryColor}
+                        accentColor={displayedSite.accentColor}
                         guestName={guestName || undefined}
                       />
                     </div>
@@ -416,11 +506,11 @@ export default function GuestPage({ slug }: GuestPageProps) {
               <footer
                 className="py-8 text-center text-sm text-gray-600"
                 style={{
-                  backgroundColor: `${weddingSite.primaryColor}08`,
+                  backgroundColor: `${displayedSite.primaryColor}08`,
                 }}
               >
                 <p>
-                  Created with ❤️ by{' '}
+                  {copy.footerCredit}{' '}
                   <span className="font-semibold">The Evermore</span>
                 </p>
               </footer>
@@ -428,6 +518,6 @@ export default function GuestPage({ slug }: GuestPageProps) {
           </div>
         </motion.div>
       )}
-    </>
+    </GuestLanguageProvider>
   );
 }

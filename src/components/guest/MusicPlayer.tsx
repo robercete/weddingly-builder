@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Volume2, VolumeX, Play, Pause } from 'lucide-react';
+import { useGuestLanguage } from './GuestLanguageContext';
 
 interface MusicPlayerProps {
   musicUrl: string;
@@ -17,6 +18,7 @@ export function MusicPlayer({
   primaryColor,
   onUserInteraction,
 }: MusicPlayerProps) {
+  const { copy } = useGuestLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(true);
@@ -129,7 +131,7 @@ export function MusicPlayer({
                     </>
                   ) : (
                     <p className="text-sm font-medium text-gray-700">
-                      Wedding Music
+                      {copy.weddingMusic}
                     </p>
                   )}
                 </div>
@@ -148,7 +150,7 @@ export function MusicPlayer({
                         : '#f3f4f6',
                       color: isPlaying ? primaryColor : '#6b7280',
                     }}
-                    aria-label={isPlaying ? 'Pause' : 'Play'}
+                    aria-label={isPlaying ? copy.pause : copy.play}
                   >
                     {isPlaying ? (
                       <Pause
@@ -172,7 +174,7 @@ export function MusicPlayer({
                         : '#f3f4f6',
                       color: !isMuted ? primaryColor : '#6b7280',
                     }}
-                    aria-label={isMuted ? 'Unmute' : 'Mute'}
+                    aria-label={isMuted ? copy.unmute : copy.mute}
                   >
                     {isMuted ? (
                       <VolumeX className="w-5 h-5" />
@@ -187,7 +189,7 @@ export function MusicPlayer({
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setShowPlayer(false)}
                     className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 hover:bg-gray-200 transition-colors"
-                    aria-label="Close player"
+                    aria-label={copy.closePlayer}
                   >
                     <span className="text-gray-500 text-lg leading-none">
                       ×

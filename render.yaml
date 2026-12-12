@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: weddingly-builder
+    runtime: node
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: PUBLIC_CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

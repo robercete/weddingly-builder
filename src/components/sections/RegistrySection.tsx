@@ -37,7 +37,8 @@ export function RegistrySection({
           <div>
             <CardTitle>Gift Registry</CardTitle>
             <CardDescription>
-              Add registry links or bank details
+              Add Spanish and English versions. If English is blank, guests
+              will see the Spanish text.
             </CardDescription>
           </div>
           <Controller
@@ -60,7 +61,7 @@ export function RegistrySection({
       {registryEnabled && (
         <CardContent className="space-y-4">
           <FormField
-            label="Section Title"
+            label="Section Title (Spanish)"
             name="registryTitle"
             register={register}
             errors={errors}
@@ -68,9 +69,26 @@ export function RegistrySection({
           />
 
           <FormField
-            label="Registry Information"
+            label="Section Title (English)"
+            name="registryTitleEn"
+            register={register}
+            errors={errors}
+          />
+
+          <FormField
+            label="Registry Information (Spanish)"
             name="registryText"
             placeholder="Add registry links or bank transfer details..."
+            register={register}
+            errors={errors}
+            multiline
+            rows={4}
+          />
+
+          <FormField
+            label="Registry Information (English)"
+            name="registryTextEn"
+            placeholder="Enter the English version..."
             register={register}
             errors={errors}
             multiline

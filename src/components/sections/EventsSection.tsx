@@ -46,9 +46,11 @@ export function EventsSection({
   const addEvent = () => {
     append({
       title: '',
+      titleEn: '',
       date: new Date(),
       time: '',
       location: '',
+      locationEn: '',
       address: '',
     });
   };
@@ -58,7 +60,8 @@ export function EventsSection({
       <CardHeader>
         <CardTitle>Event Details</CardTitle>
         <CardDescription>
-          Add ceremony, reception, and other events
+          Add ceremony, reception, and other events. English titles and
+          location names are optional.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -82,7 +85,7 @@ export function EventsSection({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <label className="text-sm font-medium">
-                  Event Title *
+                  Event Title (Spanish) *
                 </label>
                 <Input
                   {...register(`events.${index}.title`)}
@@ -97,7 +100,17 @@ export function EventsSection({
 
               <div className="space-y-2">
                 <label className="text-sm font-medium">
-                  Location Name *
+                  Event Title (English)
+                </label>
+                <Input
+                  {...register(`events.${index}.titleEn`)}
+                  placeholder="e.g., Ceremony"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  Location Name (Spanish) *
                 </label>
                 <Input
                   {...register(`events.${index}.location`)}
@@ -108,6 +121,16 @@ export function EventsSection({
                     {errors.events[index]?.location?.message}
                   </p>
                 )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  Location Name (English)
+                </label>
+                <Input
+                  {...register(`events.${index}.locationEn`)}
+                  placeholder="e.g., St. Mary's Church"
+                />
               </div>
             </div>
 

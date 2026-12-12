@@ -68,7 +68,9 @@ export default function AdminDashboard() {
               </h1>
               {weddingSite?.slug && (
                 <p className="text-sm text-gray-500">
-                  theevermore.com/{weddingSite.slug}
+                  {typeof window !== 'undefined'
+                    ? `${window.location.origin}/${weddingSite.slug}`
+                    : `/${weddingSite.slug}`}
                 </p>
               )}
             </div>

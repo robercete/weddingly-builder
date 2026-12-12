@@ -1,0 +1,147 @@
+import { createContext, useContext } from 'react';
+import type { ReactNode } from 'react';
+
+export type GuestLanguage = 'en' | 'es';
+
+export const guestCopy = {
+  en: {
+    language: 'Invitation language',
+    loading: 'Loading...',
+    errorTitle: 'Oops!',
+    notFound: 'Wedding site not found',
+    notPublished: 'This wedding site is not published yet',
+    loadError: 'Failed to load wedding site',
+    incorrectPassword: 'Incorrect password',
+    passwordVerificationFailed: 'Failed to verify password',
+    dear: 'Dear',
+    invitationHeading: "You're Invited!",
+    invitationTo: 'To the wedding of',
+    openInvitation: 'Open Invitation',
+    openHint: 'Click to view the wedding details',
+    invitedToWedding: 'You are cordially invited to the wedding of',
+    whenWhere: 'When & Where',
+    ourStory: 'Our Story',
+    ourGallery: 'Our Gallery',
+    giftRegistry: 'Gift Registry',
+    galleryImage: 'Gallery image',
+    close: 'Close',
+    fullSize: 'Full size',
+    rsvp: 'RSVP',
+    fullName: 'Full Name',
+    yourFullName: 'Your full name',
+    emailOptional: 'Email (Optional)',
+    invalidEmail: 'Invalid email',
+    willAttend: 'Will you be attending?',
+    required: 'This field is required',
+    attendingYes: "Yes, I'll be there!",
+    attendingNo: "Sorry, can't make it",
+    dietaryRestrictions: 'Dietary Restrictions (Optional)',
+    dietaryPlaceholder: 'Any allergies or dietary needs?',
+    messageForCouple: 'Message for the Couple (Optional)',
+    messagePlaceholder: 'Share your warm wishes...',
+    submitRsvp: 'Submit RSVP',
+    submitting: 'Submitting...',
+    rsvpSubmitSuccess: 'RSVP submitted successfully!',
+    rsvpSubmitError: 'Failed to submit RSVP',
+    thankYou: 'Thank You!',
+    rsvpReceived:
+      "We've received your RSVP. We can't wait to celebrate with you!",
+    passwordProtected: 'Password Protected',
+    passwordInstructions:
+      'Please enter the password to view this wedding website',
+    enterPassword: 'Enter password',
+    enter: 'Enter',
+    weddingMusic: 'Wedding Music',
+    play: 'Play',
+    pause: 'Pause',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    closePlayer: 'Close player',
+    footerCredit: 'Created with ❤️ by',
+  },
+  es: {
+    language: 'Idioma de la invitación',
+    loading: 'Cargando...',
+    errorTitle: '¡Vaya!',
+    notFound: 'No se encontró la página de la boda',
+    notPublished: 'Esta página de boda todavía no está publicada',
+    loadError: 'No se pudo cargar la invitación',
+    incorrectPassword: 'Contraseña incorrecta',
+    passwordVerificationFailed: 'No se pudo verificar la contraseña',
+    dear: 'Querido/a',
+    invitationHeading: '¡Estás invitado/a!',
+    invitationTo: 'A la boda de',
+    openInvitation: 'Abrir invitación',
+    openHint: 'Pulsa para ver los detalles de la boda',
+    invitedToWedding: 'Te invitamos cordialmente a la boda de',
+    whenWhere: 'Cuándo y dónde',
+    ourStory: 'Nuestra historia',
+    ourGallery: 'Nuestra galería',
+    giftRegistry: 'Mesa de regalos',
+    galleryImage: 'Imagen de la galería',
+    close: 'Cerrar',
+    fullSize: 'Tamaño completo',
+    rsvp: 'Confirmación de asistencia',
+    fullName: 'Nombre completo',
+    yourFullName: 'Tu nombre completo',
+    emailOptional: 'Correo electrónico (opcional)',
+    invalidEmail: 'Correo electrónico no válido',
+    willAttend: '¿Asistirás?',
+    required: 'Este campo es obligatorio',
+    attendingYes: '¡Sí, allí estaré!',
+    attendingNo: 'Lo siento, no podré asistir',
+    dietaryRestrictions: 'Restricciones alimentarias (opcional)',
+    dietaryPlaceholder: '¿Alguna alergia o preferencia alimentaria?',
+    messageForCouple: 'Mensaje para la pareja (opcional)',
+    messagePlaceholder: 'Comparte tus buenos deseos...',
+    submitRsvp: 'Enviar respuesta',
+    submitting: 'Enviando...',
+    rsvpSubmitSuccess: '¡Respuesta enviada correctamente!',
+    rsvpSubmitError: 'No se pudo enviar la respuesta',
+    thankYou: '¡Muchas gracias!',
+    rsvpReceived:
+      'Hemos recibido tu respuesta. ¡Tenemos muchas ganas de celebrarlo contigo!',
+    passwordProtected: 'Invitación protegida',
+    passwordInstructions:
+      'Introduce la contraseña para ver esta página de boda',
+    enterPassword: 'Introduce la contraseña',
+    enter: 'Entrar',
+    weddingMusic: 'Música de la boda',
+    play: 'Reproducir',
+    pause: 'Pausar',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    closePlayer: 'Cerrar reproductor',
+    footerCredit: 'Creado con ❤️ por',
+  },
+} as const;
+
+interface GuestLanguageContextValue {
+  language: GuestLanguage;
+  copy: (typeof guestCopy)[GuestLanguage];
+}
+
+const GuestLanguageContext = createContext<GuestLanguageContextValue>({
+  language: 'es',
+  copy: guestCopy.es,
+});
+
+export function GuestLanguageProvider({
+  language,
+  children,
+}: {
+  language: GuestLanguage;
+  children: ReactNode;
+}) {
+  return (
+    <GuestLanguageContext.Provider
+      value={{ language, copy: guestCopy[language] }}
+    >
+      {children}
+    </GuestLanguageContext.Provider>
+  );
+}
+
+export function useGuestLanguage() {
+  return useContext(GuestLanguageContext);
+}

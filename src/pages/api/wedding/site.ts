@@ -4,9 +4,11 @@ import prisma from '../../../lib/prisma';
 
 interface EventData {
   title: string;
+  titleEn?: string;
   date: string | Date;
   time: string;
   location: string;
+  locationEn?: string;
   address: string;
 }
 
@@ -84,9 +86,11 @@ export const POST: APIRoute = async (context) => {
             data: events.map((event: EventData, index: number) => ({
               siteId,
               title: event.title,
+              titleEn: event.titleEn?.trim() || null,
               date: new Date(event.date),
               time: event.time,
               location: event.location,
+              locationEn: event.locationEn?.trim() || null,
               address: event.address,
               order: index,
             })),
@@ -128,9 +132,11 @@ export const POST: APIRoute = async (context) => {
           data: events.map((event: EventData, index: number) => ({
             siteId,
             title: event.title,
+            titleEn: event.titleEn?.trim() || null,
             date: new Date(event.date),
             time: event.time,
             location: event.location,
+            locationEn: event.locationEn?.trim() || null,
             address: event.address,
             order: index,
           })),

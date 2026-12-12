@@ -46,7 +46,7 @@ export function GallerySection({
           <div>
             <CardTitle>Photo Gallery</CardTitle>
             <CardDescription>
-              Upload up to 10 photos (image URLs)
+              Upload up to 10 photos. Add an English title if needed.
             </CardDescription>
           </div>
           <Controller
@@ -69,11 +69,18 @@ export function GallerySection({
       {galleryEnabled && (
         <CardContent className="space-y-4">
           <FormField
-            label="Section Title"
+            label="Section Title (Spanish)"
             name="galleryTitle"
             register={register}
             errors={errors}
             required
+          />
+
+          <FormField
+            label="Section Title (English)"
+            name="galleryTitleEn"
+            register={register}
+            errors={errors}
           />
 
           <Controller

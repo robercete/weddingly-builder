@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
+import { useGuestLanguage } from './GuestLanguageContext';
 
 interface EnvelopeInvitationProps {
   brideName?: string;
@@ -20,6 +21,7 @@ export function EnvelopeInvitation({
   headingFont = 'Playfair Display',
   onOpen,
 }: EnvelopeInvitationProps) {
+  const { copy } = useGuestLanguage();
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -63,7 +65,7 @@ export function EnvelopeInvitation({
                 color: secondaryColor,
               }}
             >
-              Dear {guestName},
+              {copy.dear} {guestName},
             </p>
           </motion.div>
         )}
@@ -113,10 +115,10 @@ export function EnvelopeInvitation({
                   color: secondaryColor,
                 }}
               >
-                You're Invited!
+                {copy.invitationHeading}
               </h2>
               <p className="text-sm text-center text-gray-600 mb-4">
-                To the wedding of
+                {copy.invitationTo}
               </p>
               <p
                 className="text-lg sm:text-xl font-semibold text-center"
@@ -160,7 +162,7 @@ export function EnvelopeInvitation({
             fontFamily: headingFont,
           }}
         >
-          Open Invitation
+          {copy.openInvitation}
         </motion.button>
 
         {/* Instruction Text */}
@@ -170,7 +172,7 @@ export function EnvelopeInvitation({
           transition={{ duration: 0.8, delay: 1.5 }}
           className="mt-4 text-sm text-gray-500 text-center"
         >
-          Click to view the wedding details
+          {copy.openHint}
         </motion.p>
       </div>
     </div>

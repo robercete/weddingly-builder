@@ -1,3 +1,5 @@
+import { useGuestLanguage } from './GuestLanguageContext';
+
 interface RegistrySectionProps {
   registryTitle?: string;
   registryText?: string;
@@ -15,7 +17,12 @@ export function GuestRegistrySection({
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: RegistrySectionProps) {
+  const { language, copy } = useGuestLanguage();
   if (!registryText) return null;
+  const title =
+    language === 'es' && registryTitle === 'Gift Registry'
+      ? copy.giftRegistry
+      : registryTitle;
 
   return (
     <section
@@ -33,7 +40,7 @@ export function GuestRegistrySection({
             color: '#333',
           }}
         >
-          {registryTitle}
+          {title}
         </h2>
 
         <div

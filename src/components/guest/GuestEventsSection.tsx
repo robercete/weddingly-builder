@@ -1,5 +1,6 @@
 import { MapPin, Calendar, Clock } from 'lucide-react';
 import { AspectRatio } from '../ui/aspect-ratio';
+import { useGuestLanguage } from './GuestLanguageContext';
 
 interface Event {
   id: string;
@@ -25,11 +26,13 @@ export function GuestEventsSection({
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: EventsSectionProps) {
+  const { language, copy } = useGuestLanguage();
+
   if (!events || events.length === 0) return null;
 
   const formatDate = (date: Date | string) => {
     const d = typeof date === 'string' ? new Date(date) : date;
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -53,7 +56,7 @@ export function GuestEventsSection({
             color: '#333',
           }}
         >
-          When & Where
+          {copy.whenWhere}
         </h2>
 
         <div className="space-y-8 sm:space-y-12">
@@ -124,7 +127,7 @@ export function GuestEventsSection({
               {/* Embedded Map */}
               <AspectRatio ratio={16 / 9}>
                 <iframe
-                  src={event.address}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(event.address)}&output=embed`}
                   className="w-full h-full"
                   style={{ border: 0 }}
                   allowFullScreen

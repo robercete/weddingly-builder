@@ -70,8 +70,8 @@ Create a `.env` file in the root directory:
 DATABASE_URL="postgresql://user:password@localhost:5432/weddingly"
 
 # Cloudinary
-CLOUDINARY_CLOUD_NAME="your_cloud_name"
-CLOUDINARY_API_KEY="your_api_key"
+PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloud_name"
+PUBLIC_CLOUDINARY_API_KEY="your_api_key"
 CLOUDINARY_API_SECRET="your_api_secret"
 ```
 
@@ -90,6 +90,21 @@ npx prisma db seed
 # or
 bunx prisma db seed
 ```
+
+### Guest page languages
+
+Guest invitations include Spanish and English controls. Enter English versions
+of the story, gallery, registry, and event titles and locations in the builder.
+If an English field is left blank, guests see the Spanish version. No external
+translation service or API key is required.
+
+### Deploying on Render
+
+The repository includes a `render.yaml` Blueprint. Fork the repository, create
+a Blueprint in Render from your fork, and provide `DATABASE_URL` plus the
+Cloudinary environment variables when prompted. The Blueprint builds the app,
+applies pending Prisma migrations, and starts the Node server. Render provides
+a public `onrender.com` URL; a custom domain can be added later.
 
 ## 🏃 Development
 

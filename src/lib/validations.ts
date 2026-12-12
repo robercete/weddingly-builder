@@ -47,9 +47,11 @@ export const heroSectionSchema = z.object({
 export const eventSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, 'Event title is required'),
+  titleEn: z.string().optional(),
   date: z.date({ required_error: 'Event date is required' }),
   time: z.string().min(1, 'Event time is required'),
   location: z.string().min(1, 'Location is required'),
+  locationEn: z.string().optional(),
   address: z.string().min(1, 'Address is required'),
 });
 
@@ -57,7 +59,9 @@ export const eventSchema = z.object({
 export const storySectionSchema = z.object({
   storyEnabled: z.boolean(),
   storyTitle: z.string().min(1, 'Story title is required'),
+  storyTitleEn: z.string().optional(),
   storyText: z.string().optional(),
+  storyTextEn: z.string().optional(),
   storyImage1Url: z
     .string()
     .url('Invalid image URL')
@@ -74,6 +78,7 @@ export const storySectionSchema = z.object({
 export const gallerySectionSchema = z.object({
   galleryEnabled: z.boolean(),
   galleryTitle: z.string().min(1, 'Gallery title is required'),
+  galleryTitleEn: z.string().optional(),
   galleryImages: z
     .array(z.string().url('Invalid image URL'))
     .max(10, 'Maximum 10 images allowed'),
@@ -83,7 +88,9 @@ export const gallerySectionSchema = z.object({
 export const registrySectionSchema = z.object({
   registryEnabled: z.boolean(),
   registryTitle: z.string().min(1, 'Registry title is required'),
+  registryTitleEn: z.string().optional(),
   registryText: z.string().optional(),
+  registryTextEn: z.string().optional(),
 });
 
 // Music Section Schema
@@ -120,19 +127,24 @@ export const weddingSiteSchema = z.object({
   // Story Section
   storyEnabled: z.boolean(),
   storyTitle: z.string(),
+  storyTitleEn: z.string().optional(),
   storyText: z.string().optional(),
+  storyTextEn: z.string().optional(),
   storyImage1Url: z.string().optional(),
   storyImage2Url: z.string().optional(),
 
   // Gallery Section
   galleryEnabled: z.boolean(),
   galleryTitle: z.string(),
+  galleryTitleEn: z.string().optional(),
   galleryImages: z.array(z.string()),
 
   // Registry Section
   registryEnabled: z.boolean(),
   registryTitle: z.string(),
+  registryTitleEn: z.string().optional(),
   registryText: z.string().optional(),
+  registryTextEn: z.string().optional(),
 
   // Music Section
   musicEnabled: z.boolean(),
@@ -158,9 +170,11 @@ export type WeddingSiteFormData = z.infer<typeof weddingSiteSchema>;
 export interface Event {
   id: string;
   title: string;
+  titleEn: string | null;
   date: Date;
   time: string;
   location: string;
+  locationEn: string | null;
   address: string;
   order: number;
   siteId: string;
@@ -186,15 +200,20 @@ export interface WeddingSite {
   heroImageUrl: string | null;
   storyEnabled: boolean;
   storyTitle: string | null;
+  storyTitleEn: string | null;
   storyText: string | null;
+  storyTextEn: string | null;
   storyImage1Url: string | null;
   storyImage2Url: string | null;
   galleryEnabled: boolean;
   galleryTitle: string | null;
+  galleryTitleEn: string | null;
   galleryImages: string[];
   registryEnabled: boolean;
   registryTitle: string | null;
+  registryTitleEn: string | null;
   registryText: string | null;
+  registryTextEn: string | null;
   musicEnabled: boolean;
   musicUrl: string | null;
   musicTitle: string | null;
