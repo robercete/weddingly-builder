@@ -2,6 +2,7 @@ services:
   - type: web
     name: weddingly-builder
     runtime: node
+    plan: free
     buildCommand: npm install && npx prisma generate && npm run build
     startCommand: npx prisma migrate deploy && npm start
     envVars:
