@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+
 interface GuideSection {
   id: string;
   title: string;
@@ -74,39 +76,49 @@ export function GuestTravelGuideSection({
           {title}
         </h2>
 
-        <div className="space-y-6">
+        <div className="space-y-3">
           {visibleSections.map((section) => (
-            <article
+            <details
               key={section.id}
-              className="overflow-hidden rounded-xl bg-white shadow-sm"
+              className="group overflow-hidden rounded-xl bg-white shadow-sm"
               style={{ borderTop: `3px solid ${guideColors.talavera}` }}
             >
-              {section.imageUrl && (
-                <img
-                  src={section.imageUrl}
-                  alt={section.title}
-                  className="max-h-96 w-full object-cover"
-                  loading="lazy"
-                />
-              )}
-              <div className="p-5 sm:p-7">
-                <h3
-                  className="mb-3 border-b pb-3 text-xl font-semibold sm:text-2xl"
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden sm:p-7">
+                <span
+                  role="heading"
+                  aria-level={3}
+                  className="text-left text-xl font-semibold sm:text-2xl"
                   style={{
                     color: guideColors.talavera,
-                    borderColor: guideColors.gold,
                     fontFamily: headingFont,
                   }}
                 >
                   {section.title}
-                </h3>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0 text-gray-500 transition-transform duration-200 group-open:rotate-180"
+                />
+              </summary>
+              <div
+                className="border-t px-5 pb-5 pt-4 sm:px-7 sm:pb-7"
+                style={{ borderColor: guideColors.gold }}
+              >
+                {section.imageUrl && (
+                  <img
+                    src={section.imageUrl}
+                    alt={section.title}
+                    className="mb-5 max-h-96 w-full rounded-lg object-cover"
+                    loading="lazy"
+                  />
+                )}
                 {section.content && (
                   <p className="whitespace-pre-wrap text-base leading-relaxed text-gray-700">
                     <LinkedText text={section.content} />
                   </p>
                 )}
               </div>
-            </article>
+            </details>
           ))}
         </div>
       </div>
