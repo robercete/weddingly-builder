@@ -101,6 +101,16 @@ export const musicSectionSchema = z.object({
   musicArtist: z.string().optional(),
 });
 
+// Travel Guide Schema
+export const guideSectionSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(1, 'Section title is required'),
+  titleEn: z.string().optional(),
+  content: z.string().optional(),
+  contentEn: z.string().optional(),
+  imageUrl: z.string().optional(),
+});
+
 // Publishing Settings Schema
 export const publishingSchema = z.object({
   slug: z.string().optional(),
@@ -146,6 +156,12 @@ export const weddingSiteSchema = z.object({
   registryText: z.string().optional(),
   registryTextEn: z.string().optional(),
 
+  // Travel Guide
+  guideEnabled: z.boolean(),
+  guideTitle: z.string(),
+  guideTitleEn: z.string().optional(),
+  guideSections: z.array(guideSectionSchema),
+
   // Music Section
   musicEnabled: z.boolean(),
   musicUrl: z.string().optional(),
@@ -164,6 +180,7 @@ export const weddingSiteSchema = z.object({
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type EventFormData = z.infer<typeof eventSchema>;
+export type GuideSectionFormData = z.infer<typeof guideSectionSchema>;
 export type WeddingSiteFormData = z.infer<typeof weddingSiteSchema>;
 
 // Database Entity Types (matching Prisma schema)
@@ -214,6 +231,10 @@ export interface WeddingSite {
   registryTitleEn: string | null;
   registryText: string | null;
   registryTextEn: string | null;
+  guideEnabled: boolean;
+  guideTitle: string;
+  guideTitleEn: string | null;
+  guideSections?: GuideSection[];
   musicEnabled: boolean;
   musicUrl: string | null;
   musicTitle: string | null;
@@ -221,6 +242,19 @@ export interface WeddingSite {
   createdAt: Date;
   updatedAt: Date;
   events?: Event[];
+}
+
+export interface GuideSection {
+  id: string;
+  siteId: string;
+  title: string;
+  titleEn: string | null;
+  content: string | null;
+  contentEn: string | null;
+  imageUrl: string | null;
+  order: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface RSVP {

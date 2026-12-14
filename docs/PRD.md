@@ -68,6 +68,7 @@ This is the single, secure, all-in-one page the couple logs into. This interface
 | 1.13 | **RSVP Dashboard** | As a Couple, I want to click the "RSVP List" tab to see all submissions from my Guest Home Page in a simple table. | Must-Have |
 | 1.14 | **RSVP Analytics** | At the top of the RSVP list, I want to see a quick summary: "Total Attending," "Total Declined."                   | Must-Have |
 | 1.15 | **Export to CSV**  | As a Couple, I want a single button to export my full RSVP list to a CSV file.                                     | Must-Have |
+| 1.16 | **Travel Guide Editor** | As a Couple, I want to enable an ordered travel guide with Spanish and English titles and text, optional photos, and clickable links. | Should-Have |
 
 ---
 
@@ -84,6 +85,7 @@ This is the single, public, scrollable page that guests view. Its content is 100
 | 2.5 | **RSVP Submission**     | When I submit the RSVP, the data must be sent and stored, becoming visible in the couple's "RSVP List" view on the Admin Page.                  | Must-Have |
 | 2.6 | **RSVP Confirmation**   | As a **Guest**, I want to see a clear "Thank You!" message after I submit my RSVP.                                                              | Must-Have |
 | 2.7 | **Mobile-First Design** | As a **Guest** (on my phone), the website must be perfectly formatted, with readable text and properly scaled images.                           | Must-Have |
+| 2.8 | **Travel Guide** | As a **Guest**, I want to browse the couple's bilingual travel guide, including practical information, recommendations, photos, and clickable links. | Should-Have |
 
 ## 4. Non-Functional Requirements (NFRs)
 

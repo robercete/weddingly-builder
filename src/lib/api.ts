@@ -74,6 +74,7 @@ export const weddingSiteService = {
           ...e,
           date: e.date.toISOString(),
         })),
+        guideSections: data.guideSections,
       }),
     });
 

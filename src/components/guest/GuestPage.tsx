@@ -7,6 +7,7 @@ import { GuestEventsSection } from './GuestEventsSection';
 import { GuestStorySection } from './GuestStorySection';
 import { GuestGallerySection } from './GuestGallerySection';
 import { GuestRegistrySection } from './GuestRegistrySection';
+import { GuestTravelGuideSection } from './GuestTravelGuideSection';
 import { RSVPForm } from './RSVPForm';
 import { FloatingDecorations } from './decorations/FloatingDecorations';
 import { CornerDecorations } from './decorations/CornerDecorations';
@@ -79,6 +80,17 @@ interface WeddingSite {
   registryTitleEn?: string | null;
   registryText?: string;
   registryTextEn?: string | null;
+  guideEnabled: boolean;
+  guideTitle: string;
+  guideTitleEn?: string | null;
+  guideSections?: Array<{
+    id: string;
+    title: string;
+    titleEn?: string | null;
+    content?: string | null;
+    contentEn?: string | null;
+    imageUrl?: string | null;
+  }>;
   musicEnabled: boolean;
   musicUrl?: string;
   musicTitle?: string;
@@ -287,6 +299,13 @@ export default function GuestPage({ slug }: GuestPageProps) {
           registryText:
             weddingSite.registryTextEn?.trim() ||
             weddingSite.registryText,
+          guideTitle:
+            weddingSite.guideTitleEn?.trim() || weddingSite.guideTitle,
+          guideSections: weddingSite.guideSections?.map((section) => ({
+            ...section,
+            title: section.titleEn?.trim() || section.title,
+            content: section.contentEn?.trim() || section.content,
+          })),
           events: weddingSite.events.map((event) => {
             return {
               ...event,
@@ -296,6 +315,11 @@ export default function GuestPage({ slug }: GuestPageProps) {
           }),
         }
       : weddingSite;
+  const hasGuideContent =
+    displayedSite.guideEnabled &&
+    displayedSite.guideSections?.some(
+      (section) => section.content?.trim() || section.imageUrl,
+    );
 
   return (
     <GuestLanguageProvider language={language}>
@@ -448,6 +472,22 @@ export default function GuestPage({ slug }: GuestPageProps) {
                   bodyFont={displayedSite.bodyFont}
                 />
               </ScrollAnimationWrapper>
+            )}
+            {hasGuideContent && (
+              <>
+                <SectionDivider
+                  primaryColor={displayedSite.primaryColor}
+                  accentColor={displayedSite.accentColor}
+                />
+                <ScrollAnimationWrapper>
+                  <GuestTravelGuideSection
+                    title={displayedSite.guideTitle}
+                    sections={displayedSite.guideSections || []}
+                    headingFont={displayedSite.headingFont}
+                    bodyFont={displayedSite.bodyFont}
+                  />
+                </ScrollAnimationWrapper>
+              </>
             )}
             {/* RSVP Section */}
             <ScrollAnimationWrapper>

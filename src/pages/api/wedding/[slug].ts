@@ -21,6 +21,9 @@ export const GET: APIRoute = async ({ params }) => {
         events: {
           orderBy: { order: 'asc' },
         },
+        guideSections: {
+          orderBy: { order: 'asc' },
+        },
       },
     });
 
@@ -88,6 +91,9 @@ export const POST: APIRoute = async ({ params, request }) => {
       where: { slug },
       include: {
         events: {
+          orderBy: { order: 'asc' },
+        },
+        guideSections: {
           orderBy: { order: 'asc' },
         },
       },

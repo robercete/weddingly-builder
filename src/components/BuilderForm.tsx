@@ -18,11 +18,52 @@ import { StorySection } from './sections/StorySection';
 import { GallerySection } from './sections/GallerySection';
 import { RegistrySection } from './sections/RegistrySection';
 import { MusicSection } from './sections/MusicSection';
+import { TravelGuideSection } from './sections/TravelGuideSection';
 
 interface BuilderFormProps {
   initialData?: WeddingSite;
   onSave?: (data: WeddingSite) => void;
 }
+
+const travelGuideSectionDefaults = [
+  ['Carta de bienvenida', 'Welcome Letter'],
+  ['México de un vistazo', 'Mexico at a Glance'],
+  ['Cómo llegar a Puebla', 'Getting to Puebla'],
+  ['Dónde hospedarse', 'Where to Stay'],
+  ['Todo sobre la boda', 'Wedding Details'],
+  ['Mi primera boda mexicana', 'My First Mexican Wedding'],
+  ['Descubriendo Puebla', 'Discover Puebla'],
+  ['México se disfruta comiendo', 'A Taste of Mexico'],
+  ['Consejos prácticos para disfrutar México', 'Practical Tips for Mexico'],
+  ['¿Qué llevar en la maleta?', 'What to Pack'],
+  ['Aprovecha el viaje para conocer México', 'Make the Most of Your Trip'],
+  ['Qué comprar y llevarse de recuerdo', 'What to Bring Home'],
+  ['Pequeño diccionario mexicano', 'A Little Mexican Dictionary'],
+  ['Los favoritos de los novios', "The Couple's Favorites"],
+  ['Agenda de convivencia', 'Wedding Week Schedule'],
+  ['Contactos y enlaces importantes', 'Important Contacts & Links'],
+].map(([title, titleEn]) => ({
+  title,
+  titleEn,
+  content: '',
+  contentEn: '',
+  imageUrl: '',
+}));
+
+const getGuideSectionDefaults = (initialData?: WeddingSite) => {
+  if (initialData?.guideSections?.length) {
+    return initialData.guideSections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      titleEn: section.titleEn || '',
+      content: section.content || '',
+      contentEn: section.contentEn || '',
+      imageUrl: section.imageUrl || '',
+    }));
+  }
+
+  return travelGuideSectionDefaults;
+};
 
 export default function BuilderForm({
   initialData,
@@ -72,6 +113,12 @@ export default function BuilderForm({
       registryText: initialData?.registryText || '',
       registryTextEn: initialData?.registryTextEn || '',
 
+      // Travel Guide Section
+      guideEnabled: initialData?.guideEnabled ?? false,
+      guideTitle: initialData?.guideTitle || 'De aquí y de allá',
+      guideTitleEn: initialData?.guideTitleEn || 'From Here and There',
+      guideSections: getGuideSectionDefaults(initialData),
+
       // Music Section
       musicEnabled: initialData?.musicEnabled ?? true,
       musicUrl: initialData?.musicUrl || '',
@@ -110,6 +157,10 @@ export default function BuilderForm({
     control,
     name: 'events',
   });
+  const guideSectionsArray = useFieldArray({
+    control,
+    name: 'guideSections',
+  });
 
   // Update form when initialData changes
   useEffect(() => {
@@ -143,6 +194,11 @@ export default function BuilderForm({
         registryTitleEn: initialData.registryTitleEn || '',
         registryText: initialData.registryText || '',
         registryTextEn: initialData.registryTextEn || '',
+        guideEnabled: initialData.guideEnabled ?? false,
+        guideTitle: initialData.guideTitle || 'De aquí y de allá',
+        guideTitleEn:
+          initialData.guideTitleEn || 'From Here and There',
+        guideSections: getGuideSectionDefaults(initialData),
         musicEnabled: initialData.musicEnabled ?? true,
         musicUrl: initialData.musicUrl || '',
         musicTitle: initialData.musicTitle || '',
@@ -280,6 +336,13 @@ export default function BuilderForm({
         errors={errors}
         control={control}
         eventsArray={eventsArray}
+      />
+
+      <TravelGuideSection
+        register={register}
+        control={control}
+        guideSectionsArray={guideSectionsArray}
+        enabled={watch('guideEnabled')}
       />
 
       <StorySection

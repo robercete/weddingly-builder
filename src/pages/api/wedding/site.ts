@@ -12,17 +12,26 @@ interface EventData {
   address: string;
 }
 
+interface GuideSectionData {
+  title: string;
+  titleEn?: string;
+  content?: string;
+  contentEn?: string;
+  imageUrl?: string;
+}
+
+const weddingSiteIncludes = {
+  events: { orderBy: { order: 'asc' as const } },
+  guideSections: { orderBy: { order: 'asc' as const } },
+};
+
 export const GET: APIRoute = async (context) => {
   try {
     const session = await requireAuth(context);
 
     const weddingSite = await prisma.weddingSite.findUnique({
       where: { userId: session.userId },
-      include: {
-        events: {
-          orderBy: { order: 'asc' },
-        },
-      },
+      include: weddingSiteIncludes,
     });
 
     return new Response(JSON.stringify({ weddingSite }), {
@@ -49,7 +58,7 @@ export const POST: APIRoute = async (context) => {
       where: { userId: session.userId },
     });
 
-    const { events, ...siteData } = data;
+    const { events, guideSections, ...siteData } = data;
 
     let weddingSite: Awaited<
       ReturnType<typeof prisma.weddingSite.create>
@@ -65,24 +74,33 @@ export const POST: APIRoute = async (context) => {
             ? new Date(siteData.weddingDate)
             : null,
         },
-        include: {
-          events: {
-            orderBy: { order: 'asc' },
-          },
-        },
+        include: weddingSiteIncludes,
       });
+    } else {
+      // Create new site
+      weddingSite = await prisma.weddingSite.create({
+        data: {
+          userId: session.userId,
+          slug: siteData.slug || `wedding-${Date.now()}`,
+          ...siteData,
+          weddingDate: siteData.weddingDate
+            ? new Date(siteData.weddingDate)
+            : null,
+        },
+        include: weddingSiteIncludes,
+      });
+    }
 
-      // Handle events if provided
+    if (!weddingSite) {
+      throw new Error('Failed to save wedding site');
+    }
+
+    const siteId = weddingSite.id;
+    await prisma.$transaction(async (transaction) => {
       if (events) {
-        // Delete existing events
-        await prisma.event.deleteMany({
-          where: { siteId: weddingSite.id },
-        });
-
-        // Create new events
-        if (events.length > 0 && weddingSite) {
-          const siteId = weddingSite.id;
-          await prisma.event.createMany({
+        await transaction.event.deleteMany({ where: { siteId } });
+        if (events.length > 0) {
+          await transaction.event.createMany({
             data: events.map((event: EventData, index: number) => ({
               siteId,
               title: event.title,
@@ -95,64 +113,35 @@ export const POST: APIRoute = async (context) => {
               order: index,
             })),
           });
+        }
+      }
 
-          // Fetch updated site with events
-          weddingSite = await prisma.weddingSite.findUnique({
-            where: { id: siteId },
-            include: {
-              events: {
-                orderBy: { order: 'asc' },
-              },
-            },
+      if (guideSections) {
+        await transaction.guideSection.deleteMany({
+          where: { siteId },
+        });
+        if (guideSections.length > 0) {
+          await transaction.guideSection.createMany({
+            data: guideSections.map(
+              (section: GuideSectionData, index: number) => ({
+                siteId,
+                title: section.title,
+                titleEn: section.titleEn?.trim() || null,
+                content: section.content?.trim() || null,
+                contentEn: section.contentEn?.trim() || null,
+                imageUrl: section.imageUrl?.trim() || null,
+                order: index,
+              }),
+            ),
           });
         }
       }
-    } else {
-      // Create new site
-      weddingSite = await prisma.weddingSite.create({
-        data: {
-          userId: session.userId,
-          slug: siteData.slug || `wedding-${Date.now()}`,
-          ...siteData,
-          weddingDate: siteData.weddingDate
-            ? new Date(siteData.weddingDate)
-            : null,
-        },
-        include: {
-          events: {
-            orderBy: { order: 'asc' },
-          },
-        },
-      });
+    });
 
-      // Create events if provided
-      if (events && events.length > 0 && weddingSite) {
-        const siteId = weddingSite.id;
-        await prisma.event.createMany({
-          data: events.map((event: EventData, index: number) => ({
-            siteId,
-            title: event.title,
-            titleEn: event.titleEn?.trim() || null,
-            date: new Date(event.date),
-            time: event.time,
-            location: event.location,
-            locationEn: event.locationEn?.trim() || null,
-            address: event.address,
-            order: index,
-          })),
-        });
-
-        // Fetch updated site with events
-        weddingSite = await prisma.weddingSite.findUnique({
-          where: { id: siteId },
-          include: {
-            events: {
-              orderBy: { order: 'asc' },
-            },
-          },
-        });
-      }
-    }
+    weddingSite = await prisma.weddingSite.findUnique({
+      where: { id: siteId },
+      include: weddingSiteIncludes,
+    });
 
     return new Response(JSON.stringify({ weddingSite }), {
       status: 200,
