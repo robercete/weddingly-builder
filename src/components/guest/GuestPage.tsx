@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { PasswordPrompt } from './PasswordPrompt';
 import { EnvelopeInvitation } from './EnvelopeInvitation';
 import { GuestHeroSection } from './GuestHeroSection';
@@ -13,6 +15,7 @@ import { FloatingDecorations } from './decorations/FloatingDecorations';
 import { CornerDecorations } from './decorations/CornerDecorations';
 import { SectionDivider } from './decorations/SectionDivider';
 import { MusicPlayer } from './MusicPlayer';
+import { downloadTravelGuidePdf } from '../../lib/travelGuidePdf';
 import {
   GuestLanguageProvider,
   guestCopy,
@@ -128,6 +131,7 @@ export default function GuestPage({
   );
   const [guestName, setGuestName] = useState<string | null>(null);
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const copy = guestCopy[language];
 
   const handleEnvelopeOpen = () => {
@@ -366,6 +370,23 @@ export default function GuestPage({
   const invitationHref = `/${slug}?${routeQuery.toString()}`;
   const travelGuideHref = `/${slug}/guia?${routeQuery.toString()}`;
 
+  const handleGuidePdfDownload = async () => {
+    setIsGeneratingPdf(true);
+    try {
+      await downloadTravelGuidePdf(
+        displayedSite.guideTitle,
+        travelGuideSections,
+        language,
+      );
+      toast.success(copy.guidePdfDownloadSuccess);
+    } catch (error) {
+      console.error('Failed to generate travel guide PDF:', error);
+      toast.error(copy.guidePdfDownloadError);
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
+
   if (view === 'guide') {
     return (
       <GuestLanguageProvider language={language}>
@@ -380,7 +401,7 @@ export default function GuestPage({
             fontFamily: displayedSite.bodyFont,
           }}
         >
-          <div className="mx-auto mb-6 max-w-5xl">
+          <div className="mx-auto mb-6 flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <a
               href={invitationHref}
               className="font-medium underline underline-offset-4"
@@ -388,6 +409,21 @@ export default function GuestPage({
             >
               ← {copy.backToInvitation}
             </a>
+            {hasGuideContent && travelGuideSections.length > 0 && (
+              <button
+                type="button"
+                onClick={handleGuidePdfDownload}
+                disabled={isGeneratingPdf}
+                aria-busy={isGeneratingPdf}
+                className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                style={{ backgroundColor: '#1C5D79' }}
+              >
+                <Download aria-hidden="true" className="h-4 w-4" />
+                {isGeneratingPdf
+                  ? copy.generatingGuidePdf
+                  : copy.downloadGuidePdf}
+              </button>
+            )}
           </div>
           {hasGuideContent && travelGuideSections.length > 0 ? (
             <GuestTravelGuideSection
