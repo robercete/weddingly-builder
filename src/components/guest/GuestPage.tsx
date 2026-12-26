@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { Download } from 'lucide-react';
+import { AlertCircle, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PasswordPrompt } from './PasswordPrompt';
 import { EnvelopeInvitation } from './EnvelopeInvitation';
@@ -249,7 +249,10 @@ export default function GuestPage({
       <GuestLanguageProvider language={language}>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="text-4xl mb-4">💒</div>
+            <Loader2
+              className="w-9 h-9 mx-auto mb-4 animate-spin text-gray-500"
+              aria-hidden="true"
+            />
             <p className="text-gray-600">{copy.loading}</p>
           </div>
         </div>
@@ -262,7 +265,10 @@ export default function GuestPage({
       <GuestLanguageProvider language={language}>
         <div className="min-h-screen flex items-center justify-center px-4">
           <div className="text-center max-w-md">
-            <div className="text-6xl mb-4">😔</div>
+            <AlertCircle
+              className="w-12 h-12 mx-auto mb-4 text-gray-500"
+              aria-hidden="true"
+            />
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
               {copy.errorTitle}
             </h1>
