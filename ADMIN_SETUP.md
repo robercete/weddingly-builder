@@ -52,6 +52,14 @@ npx prisma generate
 npx prisma migrate dev --name init
 ```
 
+For an existing database or deployment, apply the checked-in migrations with:
+
+```bash
+npx prisma migrate deploy
+```
+
+Render runs this command at startup.
+
 ### 5. Start the Development Server
 
 ```bash
@@ -64,7 +72,7 @@ The application will be available at `http://localhost:4321`
 
 ### Admin Page
 
-The admin interface includes two main views:
+The admin interface includes these views:
 
 #### Builder View (Content & Customization)
 
@@ -83,6 +91,14 @@ The admin interface includes two main views:
 - ✅ **Analytics**: Quick summary of attending/declined guests
 - ✅ **CSV Export**: Download RSVP list as CSV file
 
+#### Invitados
+
+- Add, edit, and remove invited guests and their maximum adult/child passes
+- Review attendance, submitted adult/child counts, response date, email, message,
+  and dietary restrictions
+- Guests search by first name and first surname before responding; their choices
+  are limited to the pass counts assigned in the admin
+
 ### Authentication
 
 - ✅ Login and registration system
@@ -97,6 +113,9 @@ The admin interface includes two main views:
 - `/api/wedding/site` - Get/Update wedding site data
 - `/api/rsvp/list` - Get all RSVPs
 - `/api/rsvp/export` - Export RSVPs to CSV
+- `/api/admin/guests` - List or add invited guests (authenticated)
+- `/api/admin/guests/:id` - Edit or remove an invited guest (authenticated)
+- `/api/rsvp/:slug` - Look up an invitation and submit its response
 
 ## Database Schema
 
@@ -106,6 +125,8 @@ The admin interface includes two main views:
 - **WeddingSite**: Stores all wedding website data and settings
 - **Event**: Stores event details (ceremony, reception, etc.)
 - **RSVP**: Stores guest responses
+- **WeddingGuest**: Stores invited guests, adult/child pass limits, RSVP response,
+  response date, and dietary restrictions
 
 ## Usage
 

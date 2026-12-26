@@ -88,6 +88,7 @@ model WeddingSite {
   events           Event[]
   guideSections    GuideSection[]
   rsvps            RSVP[]
+  guests           WeddingGuest[]
   adminAccess      WeddingSiteAdmin[]
   adminInvitations AdminInvitation[]
 }
@@ -172,4 +173,28 @@ model RSVP {
   createdAt DateTime @default(now())
 
   @@index([siteId])
+}
+
+model WeddingGuest {
+  id     String      @id @default(cuid())
+  siteId String
+  site   WeddingSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  firstName           String
+  lastName            String
+  maxAdults           Int       @default(1)
+  maxChildren         Int       @default(0)
+  attendingAdults     Int?
+  attendingChildren   Int?
+  attending           Boolean?
+  email               String?
+  dietaryRestrictions String?
+  message             String?
+  respondedAt         DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([siteId])
+  @@index([siteId, firstName, lastName])
 }

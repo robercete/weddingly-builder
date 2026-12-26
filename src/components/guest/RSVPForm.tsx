@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -9,31 +7,27 @@ import { Textarea } from '../ui/textarea';
 import {
   guestCopy,
   useGuestLanguage,
-  type GuestLanguage,
 } from './GuestLanguageContext';
-
-const createRsvpSchema = (language: GuestLanguage) =>
-  z.object({
-    fullName: z.string().min(1, guestCopy[language].required),
-    email: z
-      .string()
-      .email(guestCopy[language].invalidEmail)
-      .optional()
-      .or(z.literal('')),
-    attending: z.enum(['yes', 'no'], {
-      required_error: guestCopy[language].required,
-    }),
-    dietaryRestrictions: z.string().optional(),
-    message: z.string().optional(),
-  });
-
-type RSVPFormData = z.infer<ReturnType<typeof createRsvpSchema>>;
 
 interface RSVPFormProps {
   siteSlug: string;
   primaryColor?: string;
   accentColor?: string;
   guestName?: string;
+}
+
+interface GuestInvitation {
+  id: string;
+  firstName: string;
+  lastName: string;
+  maxAdults: number;
+  maxChildren: number;
+  attendingAdults: number | null;
+  attendingChildren: number | null;
+  dietaryRestrictions: string | null;
+  email: string | null;
+  message: string | null;
+  respondedAt: string | null;
 }
 
 export function RSVPForm({
@@ -43,50 +37,89 @@ export function RSVPForm({
   guestName,
 }: RSVPFormProps) {
   const { language, copy } = useGuestLanguage();
-  const [submitted, setSubmitted] = useState(false);
+  const initialName = guestName?.trim().split(/\s+/) ?? [];
+  const [firstName, setFirstName] = useState(initialName[0] ?? '');
+  const [lastName, setLastName] = useState(initialName[1] ?? '');
+  const [guest, setGuest] = useState<GuestInvitation | null>(null);
+  const [adults, setAdults] = useState(0);
+  const [children, setChildren] = useState(0);
+  const [dietaryRestrictions, setDietaryRestrictions] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [lookupError, setLookupError] = useState('');
+  const [isLookingUp, setIsLookingUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm<RSVPFormData>({
-    resolver: zodResolver(createRsvpSchema(language)),
-    defaultValues: {
-      fullName: guestName || '',
-    },
-  });
+  const lookupGuest = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLookupError('');
+    setIsLookingUp(true);
+    try {
+      const response = await fetch(`/api/rsvp/${siteSlug}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'lookup', firstName, lastName }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.error === 'GUEST_NOT_FOUND') {
+          setLookupError(copy.guestNotFound);
+          return;
+        }
+        if (data.error === 'GUEST_NAME_AMBIGUOUS') {
+          setLookupError(copy.guestNameAmbiguous);
+          return;
+        }
+        throw new Error(data.error || copy.rsvpSubmitError);
+      }
 
-  const attending = watch('attending');
+      const invitation = data.guest as GuestInvitation;
+      setGuest(invitation);
+      setAdults(invitation.attendingAdults ?? 0);
+      setChildren(invitation.attendingChildren ?? 0);
+      setDietaryRestrictions(invitation.dietaryRestrictions ?? '');
+      setEmail(invitation.email ?? '');
+      setMessage(invitation.message ?? '');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : copy.rsvpSubmitError,
+      );
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
-  const onSubmit = async (data: RSVPFormData) => {
+  const submitResponse = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!guest) return;
     setIsSubmitting(true);
     try {
       const response = await fetch(`/api/rsvp/${siteSlug}`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...data,
-          attending: data.attending === 'yes',
+          action: 'respond',
+          guestId: guest.id,
+          firstName,
+          lastName,
+          adults,
+          children,
+          dietaryRestrictions,
+          email,
+          message,
         }),
       });
-
+      const data = await response.json();
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || copy.rsvpSubmitError);
+        throw new Error(data.error || copy.rsvpSubmitError);
       }
-
       setSubmitted(true);
       toast.success(copy.rsvpSubmitSuccess);
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : copy.rsvpSubmitError;
-      toast.error(message);
+      toast.error(
+        error instanceof Error ? error.message : copy.rsvpSubmitError,
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -96,140 +129,155 @@ export function RSVPForm({
     return (
       <div
         className="text-center py-12 px-4"
-        style={{
-          backgroundColor: `${primaryColor}10`,
-          borderRadius: '12px',
-        }}
+        style={{ backgroundColor: `${primaryColor}10`, borderRadius: '12px' }}
       >
         <div className="max-w-md mx-auto">
-          <div
-            className="text-6xl mb-4"
-            style={{ color: accentColor }}
-          >
+          <div className="text-6xl mb-4" style={{ color: accentColor }}>
             ✓
           </div>
-          <h3
-            className="text-2xl font-bold mb-2"
-            style={{ color: accentColor }}
-          >
+          <h3 className="text-2xl font-bold mb-2" style={{ color: accentColor }}>
             {copy.thankYou}
           </h3>
-          <p className="text-gray-600">
-            {copy.rsvpReceived}
-          </p>
+          <p className="text-gray-600">{copy.rsvpReceived}</p>
         </div>
       </div>
     );
   }
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* Full Name */}
-      <div>
-        <label className="block text-sm font-medium mb-2">
-          {copy.fullName} <span className="text-red-500">*</span>
-        </label>
-        <Input
-          {...register('fullName')}
-          placeholder={copy.yourFullName}
-          className="w-full"
-        />
-        {errors.fullName && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.fullName.message}
-          </p>
-        )}
-      </div>
+  if (guest) {
+    return (
+      <form onSubmit={submitResponse} className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold" style={{ color: accentColor }}>
+              {copy.guestFound}: {guest.firstName} {guest.lastName}
+            </h3>
+            {guest.respondedAt && (
+              <p className="text-sm text-gray-600">{copy.updateResponse}</p>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setGuest(null);
+              setLookupError('');
+            }}
+          >
+            {copy.searchAgain}
+          </Button>
+        </div>
 
-      {/* Email */}
-      <div>
-        <label className="block text-sm font-medium mb-2">
-          {copy.emailOptional}
-        </label>
-        <Input
-          {...register('email')}
-          type="email"
-          placeholder="your@email.com"
-          className="w-full"
-        />
-        {errors.email && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
-
-      {/* Attending */}
-      <div>
-        <label className="block text-sm font-medium mb-3">
-          {copy.willAttend}{' '}
-          <span className="text-red-500">*</span>
-        </label>
-        <div className="flex gap-4">
-          <label className="flex items-center flex-1">
-            <input
-              {...register('attending')}
-              type="radio"
-              value="yes"
-              className="mr-2 h-4 w-4"
-              style={{ accentColor }}
-            />
-            <span className="text-sm">{copy.attendingYes}</span>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-medium">
+            {copy.adults}
+            <select
+              value={adults}
+              onChange={(event) => setAdults(Number(event.target.value))}
+              className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-base"
+            >
+              {Array.from({ length: guest.maxAdults + 1 }, (_, count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
           </label>
-          <label className="flex items-center flex-1">
-            <input
-              {...register('attending')}
-              type="radio"
-              value="no"
-              className="mr-2 h-4 w-4"
-              style={{ accentColor }}
-            />
-            <span className="text-sm">{copy.attendingNo}</span>
+          <label className="block text-sm font-medium">
+            {copy.children}
+            <select
+              value={children}
+              onChange={(event) => setChildren(Number(event.target.value))}
+              className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-base"
+            >
+              {Array.from({ length: guest.maxChildren + 1 }, (_, count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
-        {errors.attending && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.attending.message}
-          </p>
-        )}
-      </div>
 
-      {/* Dietary Restrictions - only show if attending */}
-      {attending === 'yes' && (
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            {copy.dietaryRestrictions}
-          </label>
+        <label className="block text-sm font-medium">
+          {copy.dietarySaved}
           <Input
-            {...register('dietaryRestrictions')}
-            placeholder={copy.dietaryPlaceholder}
-            className="w-full"
+            value={dietaryRestrictions}
+            onChange={(event) => setDietaryRestrictions(event.target.value)}
+            maxLength={1000}
+            className="mt-2"
           />
-        </div>
-      )}
-
-      {/* Message */}
-      <div>
-        <label className="block text-sm font-medium mb-2">
-          {copy.messageForCouple}
         </label>
-        <Textarea
-          {...register('message')}
-          placeholder={copy.messagePlaceholder}
-          className="w-full min-h-[100px]"
-        />
-      </div>
 
-      {/* Submit Button */}
+        <label className="block text-sm font-medium">
+          {copy.emailOptional}
+          <Input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            maxLength={254}
+            className="mt-2"
+          />
+        </label>
+
+        <label className="block text-sm font-medium">
+          {copy.messageForCouple}
+          <Textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            maxLength={2000}
+            className="mt-2 min-h-[100px]"
+          />
+        </label>
+
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full"
+          style={{ backgroundColor: accentColor }}
+        >
+          {isSubmitting ? copy.submitting : copy.submitRsvp}
+        </Button>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={lookupGuest} className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium">
+          {copy.firstName} <span className="text-red-500">*</span>
+          <Input
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+            autoComplete="given-name"
+            required
+            className="mt-2"
+          />
+        </label>
+        <label className="block text-sm font-medium">
+          {copy.firstSurname} <span className="text-red-500">*</span>
+          <Input
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+            autoComplete="family-name"
+            required
+            className="mt-2"
+          />
+        </label>
+      </div>
+      {lookupError && (
+        <p role="alert" className="text-sm text-red-600">
+          {lookupError}
+        </p>
+      )}
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isLookingUp}
         className="w-full"
-        style={{
-          backgroundColor: accentColor,
-        }}
+        style={{ backgroundColor: accentColor }}
       >
-        {isSubmitting ? copy.submitting : copy.submitRsvp}
+        {isLookingUp ? copy.findingGuest : copy.findGuest}
       </Button>
     </form>
   );

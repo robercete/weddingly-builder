@@ -36,6 +36,20 @@ export const guestCopy = {
     rsvp: 'RSVP',
     fullName: 'Full Name',
     yourFullName: 'Your full name',
+    firstName: 'First name',
+    firstSurname: 'First surname',
+    findGuest: 'Find my invitation',
+    findingGuest: 'Searching...',
+    guestNotFound:
+      'We could not find your invitation. Please check your name and try again, or contact the couple.',
+    guestNameAmbiguous:
+      'We found more than one invitation with that name. Please contact the couple.',
+    guestFound: 'Invitation found',
+    adults: 'Adults',
+    children: 'Children',
+    chooseNumber: 'Select a number',
+    updateResponse: 'Your previous response is shown. You can update it below.',
+    searchAgain: 'Search another name',
     emailOptional: 'Email (Optional)',
     invalidEmail: 'Invalid email',
     willAttend: 'Will you be attending?',
@@ -50,6 +64,7 @@ export const guestCopy = {
     submitting: 'Submitting...',
     rsvpSubmitSuccess: 'RSVP submitted successfully!',
     rsvpSubmitError: 'Failed to submit RSVP',
+    dietarySaved: 'Allergies or dietary restrictions (optional)',
     thankYou: 'Thank You!',
     rsvpReceived:
       "We've received your RSVP. We can't wait to celebrate with you!",
@@ -103,6 +118,21 @@ export const guestCopy = {
     rsvp: 'Confirmación de asistencia',
     fullName: 'Nombre completo',
     yourFullName: 'Tu nombre completo',
+    firstName: 'Nombre',
+    firstSurname: 'Primer apellido',
+    findGuest: 'Buscar mi invitación',
+    findingGuest: 'Buscando...',
+    guestNotFound:
+      'No encontramos tu invitación. Comprueba el nombre e inténtalo de nuevo o contacta con los novios.',
+    guestNameAmbiguous:
+      'Hemos encontrado más de una invitación con ese nombre. Contacta con los novios.',
+    guestFound: 'Invitación encontrada',
+    adults: 'Adultos',
+    children: 'Niños',
+    chooseNumber: 'Selecciona una cantidad',
+    updateResponse:
+      'Aquí aparece tu respuesta anterior. Puedes modificarla a continuación.',
+    searchAgain: 'Buscar otro nombre',
     emailOptional: 'Correo electrónico (opcional)',
     invalidEmail: 'Correo electrónico no válido',
     willAttend: '¿Asistirás?',
@@ -117,6 +147,7 @@ export const guestCopy = {
     submitting: 'Enviando...',
     rsvpSubmitSuccess: '¡Respuesta enviada correctamente!',
     rsvpSubmitError: 'No se pudo enviar la respuesta',
+    dietarySaved: 'Alergias o restricciones alimentarias (opcional)',
     thankYou: '¡Muchas gracias!',
     rsvpReceived:
       'Hemos recibido tu respuesta. ¡Tenemos muchas ganas de celebrarlo contigo!',
