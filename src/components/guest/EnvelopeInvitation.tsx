@@ -49,7 +49,7 @@ export function EnvelopeInvitation({
         />
       </motion.div>
 
-      <div className="relative z-10 flex flex-col items-center px-4">
+      <div className="relative z-10 flex w-full max-w-lg flex-col items-center px-4">
         {/* Greeting Text */}
         {guestName && (
           <motion.div
@@ -77,12 +77,12 @@ export function EnvelopeInvitation({
           transition={{ duration: 0.8, delay: 0.5 }}
           onHoverStart={() => setIsHovered(true)}
           onHoverEnd={() => setIsHovered(false)}
-          className="relative cursor-pointer"
+          className="relative w-full max-w-80 cursor-pointer sm:max-w-none sm:w-96"
           style={{ perspective: '1000px' }}
         >
           {/* Envelope body */}
           <div
-            className="relative w-full max-w-80 h-64 sm:w-96 sm:h-72 rounded-lg shadow-2xl"
+            className="relative h-64 w-full rounded-lg shadow-2xl sm:h-72"
             style={{
               backgroundColor: primaryColor,
             }}
