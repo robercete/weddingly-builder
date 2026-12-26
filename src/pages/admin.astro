@@ -5,7 +5,7 @@ import { Toaster } from '../components/ui/sonner';
 import { getSession } from '../lib/auth';
 
 // Check if user is authenticated
-const session = getSession(Astro);
+const session = await getSession(Astro);
 
 if (!session) {
   return Astro.redirect('/login');

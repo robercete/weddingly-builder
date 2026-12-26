@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { getSession } from '../lib/auth';
 
 // Check if user is authenticated
-const session = getSession(Astro);
+const session = await getSession(Astro);
 
 if (session) {
   return Astro.redirect('/admin');

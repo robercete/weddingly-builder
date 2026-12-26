@@ -5,14 +5,16 @@ import RSVPList from './RSVPList';
 import { Button } from './ui/button';
 import { LogOut } from 'lucide-react';
 import type { WeddingSite } from '../lib/validations';
+import AdminAccessManager from './AdminAccessManager';
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'builder' | 'rsvps'>(
-    'builder',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'builder' | 'rsvps' | 'admins'
+  >('builder');
   const [weddingSite, setWeddingSite] = useState<WeddingSite | null>(
     null,
   );
+  const [canManageAdmins, setCanManageAdmins] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function AdminDashboard() {
       if (response.ok) {
         const data = await response.json();
         setWeddingSite(data.weddingSite);
+        setCanManageAdmins(data.canManageAdmins);
       }
     } catch (error) {
       console.error('Failed to fetch wedding site:', error);
@@ -106,6 +109,18 @@ export default function AdminDashboard() {
             >
               RSVP List
             </button>
+            {canManageAdmins && (
+              <button
+                onClick={() => setActiveTab('admins')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'admins'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                Admin access
+              </button>
+            )}
           </nav>
         </div>
       </div>
@@ -117,8 +132,10 @@ export default function AdminDashboard() {
             initialData={weddingSite ?? undefined}
             onSave={handleSave}
           />
-        ) : (
+        ) : activeTab === 'rsvps' ? (
           <RSVPList siteId={weddingSite?.id} />
+        ) : (
+          <AdminAccessManager hasWeddingSite={Boolean(weddingSite)} />
         )}
       </main>
     </div>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireAuth } from '../../../lib/auth';
 import prisma from '../../../lib/prisma';
+import { getWeddingSiteForUser } from '../../../lib/wedding-site-access';
 
 interface EventData {
   title: string;
@@ -29,15 +30,24 @@ export const GET: APIRoute = async (context) => {
   try {
     const session = await requireAuth(context);
 
-    const weddingSite = await prisma.weddingSite.findUnique({
-      where: { userId: session.userId },
-      include: weddingSiteIncludes,
-    });
+    const weddingSite = await getWeddingSiteForUser(session.userId);
+    const siteWithSections = weddingSite
+      ? await prisma.weddingSite.findUnique({
+          where: { id: weddingSite.id },
+          include: weddingSiteIncludes,
+        })
+      : null;
 
-    return new Response(JSON.stringify({ weddingSite }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({
+        weddingSite: siteWithSections,
+        canManageAdmins: !weddingSite || weddingSite.userId === session.userId,
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Unauthorized';
@@ -54,9 +64,7 @@ export const POST: APIRoute = async (context) => {
     const data = await context.request.json();
 
     // Check if site exists
-    const existingSite = await prisma.weddingSite.findUnique({
-      where: { userId: session.userId },
-    });
+    const existingSite = await getWeddingSiteForUser(session.userId);
 
     const { events, guideSections, ...siteData } = data;
 
@@ -67,7 +75,7 @@ export const POST: APIRoute = async (context) => {
     if (existingSite) {
       // Update existing site
       weddingSite = await prisma.weddingSite.update({
-        where: { userId: session.userId },
+        where: { id: existingSite.id },
         data: {
           ...siteData,
           weddingDate: siteData.weddingDate

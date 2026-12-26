@@ -8,13 +8,6 @@ export const loginSchema = z.object({
     .min(6, 'Password must be at least 6 characters'),
 });
 
-export const registerSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z
-    .string()
-    .min(6, 'Password must be at least 6 characters'),
-});
-
 // Global Styles Schema
 export const globalStylesSchema = z.object({
   primaryColor: z
@@ -178,7 +171,6 @@ export const weddingSiteSchema = z.object({
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
-export type RegisterFormData = z.infer<typeof registerSchema>;
 export type EventFormData = z.infer<typeof eventSchema>;
 export type GuideSectionFormData = z.infer<typeof guideSectionSchema>;
 export type WeddingSiteFormData = z.infer<typeof weddingSiteSchema>;

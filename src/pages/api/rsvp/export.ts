@@ -1,14 +1,13 @@
 import type { APIRoute } from 'astro';
 import { requireAuth } from '../../../lib/auth';
 import prisma from '../../../lib/prisma';
+import { getWeddingSiteForUser } from '../../../lib/wedding-site-access';
 
 export const GET: APIRoute = async (context) => {
   try {
     const session = await requireAuth(context);
 
-    const weddingSite = await prisma.weddingSite.findUnique({
-      where: { userId: session.userId },
-    });
+    const weddingSite = await getWeddingSiteForUser(session.userId);
 
     if (!weddingSite) {
       // Return empty CSV for new users

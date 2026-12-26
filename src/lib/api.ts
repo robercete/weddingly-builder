@@ -1,6 +1,5 @@
 import type {
   LoginFormData,
-  RegisterFormData,
   WeddingSiteFormData,
 } from './validations';
 
@@ -17,22 +16,6 @@ export const authService = {
 
     if (!response.ok) {
       throw new Error(result.error || 'Login failed');
-    }
-
-    return result;
-  },
-
-  async register(data: RegisterFormData) {
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || 'Registration failed');
     }
 
     return result;

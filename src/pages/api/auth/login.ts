@@ -1,5 +1,9 @@
 import type { APIRoute } from 'astro';
-import { login, createSession } from '../../../lib/auth';
+import {
+  createSession,
+  login,
+  SESSION_MAX_AGE_SECONDS,
+} from '../../../lib/auth';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
@@ -34,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       httpOnly: true,
       secure: import.meta.env.PROD,
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+      maxAge: SESSION_MAX_AGE_SECONDS,
     });
 
     return new Response(JSON.stringify({ success: true, user }), {
