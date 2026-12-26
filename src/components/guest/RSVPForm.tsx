@@ -14,6 +14,7 @@ interface RSVPFormProps {
   siteSlug: string;
   primaryColor?: string;
   accentColor?: string;
+  backgroundColor?: string;
   guestName?: string;
 }
 
@@ -35,6 +36,7 @@ export function RSVPForm({
   siteSlug,
   primaryColor = PLUM,
   accentColor = PLUM,
+  backgroundColor = BEIGE,
   guestName,
 }: RSVPFormProps) {
   const { language, copy } = useGuestLanguage();
@@ -130,7 +132,7 @@ export function RSVPForm({
     return (
       <div
         className="text-center py-12 px-4"
-        style={{ backgroundColor: BEIGE, borderRadius: '12px' }}
+        style={{ backgroundColor, borderRadius: '12px' }}
       >
         <div className="max-w-md mx-auto">
           <div className="text-6xl mb-4" style={{ color: accentColor }}>
@@ -150,7 +152,7 @@ export function RSVPForm({
       <form
         onSubmit={submitResponse}
         className="space-y-6"
-        style={{ color: PLUM }}
+        style={{ color: primaryColor }}
       >
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -168,7 +170,7 @@ export function RSVPForm({
               setGuest(null);
               setLookupError('');
             }}
-            style={{ color: PLUM }}
+            style={{ color: primaryColor }}
           >
             {copy.searchAgain}
           </Button>

@@ -2,6 +2,7 @@ import { CalendarPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { getDatePartsInTimeZone, getTimeInTimeZone } from '../../lib/date-time';
 import { useGuestLanguage } from './GuestLanguageContext';
+import { BEIGE } from './theme';
 
 interface AddToCalendarButtonProps {
   date?: Date | string | null;
@@ -12,6 +13,7 @@ interface AddToCalendarButtonProps {
   uid: string;
   textColor: string;
   borderColor: string;
+  backgroundColor?: string;
 }
 
 function escapeCalendarText(value: string) {
@@ -68,6 +70,7 @@ export function AddToCalendarButton({
   uid,
   textColor,
   borderColor,
+  backgroundColor = BEIGE,
 }: AddToCalendarButtonProps) {
   const { copy } = useGuestLanguage();
 
@@ -141,8 +144,12 @@ export function AddToCalendarButton({
           toast.error(copy.calendarDownloadError);
         }
       }}
-      className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border bg-[#f0e4c1]/90 px-4 py-2 text-sm transition-colors hover:bg-[#f0e4c1]"
-      style={{ color: textColor, borderColor }}
+      className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-opacity hover:opacity-95"
+      style={{
+        color: textColor,
+        borderColor,
+        backgroundColor: `${backgroundColor}e6`,
+      }}
     >
       <CalendarPlus aria-hidden="true" className="h-4 w-4" />
       {copy.addToCalendar}

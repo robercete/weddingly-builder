@@ -107,6 +107,11 @@ applies pending Prisma migrations, and starts the Node server on Render's
 public interface. Render provides a public `onrender.com` URL; a custom domain
 can be added later.
 
+On Windows, run `.\reset-password.ps1` from the project folder to manually reset
+an account password. It updates the account in the database configured by the
+local `.env` file; use the same database URL configured in Render to reset the
+deployed account. The new password is entered through a hidden prompt.
+
 ## 🏃 Development
 
 Start the development server:

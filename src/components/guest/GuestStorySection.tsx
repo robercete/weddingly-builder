@@ -7,6 +7,7 @@ interface StorySectionProps {
   storyImage1Url?: string;
   storyImage2Url?: string;
   primaryColor?: string;
+  accentColor?: string;
   headingFont?: string;
   bodyFont?: string;
 }
@@ -17,6 +18,7 @@ export function GuestStorySection({
   storyImage1Url,
   storyImage2Url,
   primaryColor = BEIGE,
+  accentColor = PLUM,
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: StorySectionProps) {
@@ -37,7 +39,7 @@ export function GuestStorySection({
           className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
           style={{
             fontFamily: headingFont,
-            color: PLUM,
+            color: accentColor,
           }}
         >
           {title}

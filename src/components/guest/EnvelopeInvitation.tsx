@@ -7,6 +7,7 @@ interface EnvelopeInvitationProps {
   guestName?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  gradientColor?: string;
   headingFont?: string;
   onOpen: () => void;
 }
@@ -15,6 +16,7 @@ export function EnvelopeInvitation({
   guestName,
   primaryColor = PLUM,
   secondaryColor = BEIGE,
+  gradientColor = primaryColor,
   headingFont = 'Playfair Display',
   onOpen,
 }: EnvelopeInvitationProps) {
@@ -25,7 +27,8 @@ export function EnvelopeInvitation({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       style={{
-        backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, #fffaf0 60%, ${PLUM}20 100%)`,
+        backgroundColor: secondaryColor,
+        backgroundImage: `linear-gradient(135deg, ${secondaryColor} 0%, #fffaf0 60%, ${gradientColor}20 100%)`,
       }}
     >
       {/* Background decorative elements */}
@@ -64,7 +67,7 @@ export function EnvelopeInvitation({
               className="text-2xl sm:text-3xl font-light"
               style={{
                 fontFamily: headingFont,
-                color: PLUM,
+                color: primaryColor,
               }}
             >
               {copy.dear} {guestName},
@@ -105,7 +108,8 @@ export function EnvelopeInvitation({
             {/* Letter inside */}
             <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-3 sm:p-4">
               <div
-                className="flex w-full flex-col items-center rounded-md border-2 border-[#7c035c] px-3 py-4 sm:px-5"
+                className="flex w-full flex-col items-center rounded-md border-2 px-3 py-4 sm:px-5"
+                style={{ borderColor: primaryColor }}
               >
                 <img
                   src="/images/cris-roberto-rings.png"
@@ -116,7 +120,7 @@ export function EnvelopeInvitation({
                   className="text-lg sm:text-xl leading-tight font-bold text-center"
                   style={{
                     fontFamily: headingFont,
-                    color: PLUM,
+                    color: primaryColor,
                   }}
                 >
                   {copy.invitationHeading}
@@ -137,7 +141,7 @@ export function EnvelopeInvitation({
           onClick={onOpen}
           className="mt-12 px-8 py-3 rounded-full text-white font-medium shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
           style={{
-            backgroundColor: PLUM,
+            backgroundColor: primaryColor,
             fontFamily: headingFont,
           }}
         >
@@ -150,7 +154,7 @@ export function EnvelopeInvitation({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 1.5 }}
           className="mt-4 text-sm text-center"
-          style={{ color: PLUM }}
+          style={{ color: primaryColor }}
         >
           {copy.openHint}
         </motion.p>

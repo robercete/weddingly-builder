@@ -5,12 +5,16 @@ import { BEIGE, PLUM } from './theme';
 interface GallerySectionProps {
   galleryTitle?: string;
   galleryImages?: string[];
+  accentColor?: string;
+  frameColor?: string;
   headingFont?: string;
 }
 
 export function GuestGallerySection({
   galleryTitle = 'Our Gallery',
   galleryImages = [],
+  accentColor = PLUM,
+  frameColor = BEIGE,
   headingFont = 'Playfair Display',
 }: GallerySectionProps) {
   const { language, copy } = useGuestLanguage();
@@ -54,7 +58,7 @@ export function GuestGallerySection({
             className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
             style={{
               fontFamily: headingFont,
-              color: PLUM,
+              color: accentColor,
             }}
           >
             {title}
@@ -73,7 +77,7 @@ export function GuestGallerySection({
                   index,
                   galleryImages.length,
                 )}`}
-                style={{ border: `4px solid ${BEIGE}` }}
+                style={{ border: `4px solid ${frameColor}` }}
               >
                 <img
                   src={image}

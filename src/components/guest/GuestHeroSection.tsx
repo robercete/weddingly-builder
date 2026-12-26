@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
 import { AddToCalendarButton } from './AddToCalendarButton';
 import { getTimeInTimeZone } from '../../lib/date-time';
-import { PLUM } from './theme';
+import { BEIGE, PLUM } from './theme';
 
 interface Countdown {
   days: number;
@@ -21,6 +21,8 @@ interface HeroSectionProps {
   calendarUid: string;
   heroImageUrl?: string;
   primaryColor?: string;
+  backgroundColor?: string;
+  gradientColor?: string;
   headingFont?: string;
   guestName?: string;
 }
@@ -35,6 +37,8 @@ export function GuestHeroSection({
   calendarUid,
   heroImageUrl,
   primaryColor = PLUM,
+  backgroundColor = BEIGE,
+  gradientColor = primaryColor,
   headingFont = 'Playfair Display',
   guestName,
 }: HeroSectionProps) {
@@ -93,7 +97,7 @@ export function GuestHeroSection({
       style={{
         backgroundImage: heroImageUrl
           ? `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url(${heroImageUrl})`
-          : `linear-gradient(135deg, #f0e4c1 0%, #ead5e4 100%)`,
+          : `linear-gradient(135deg, ${backgroundColor} 0%, ${gradientColor}25 100%)`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -108,7 +112,7 @@ export function GuestHeroSection({
                 textShadow: heroImageUrl
                   ? '1px 1px 2px rgba(0,0,0,0.5)'
                   : 'none',
-                color: heroImageUrl ? '#ffffff' : PLUM,
+                color: heroImageUrl ? '#ffffff' : primaryColor,
                 fontFamily: headingFont,
               }}
             >
@@ -123,7 +127,7 @@ export function GuestHeroSection({
               textShadow: heroImageUrl
                 ? '1px 1px 2px rgba(0,0,0,0.5)'
                 : 'none',
-              color: heroImageUrl ? '#ffffff' : PLUM,
+              color: heroImageUrl ? '#ffffff' : primaryColor,
             }}
           >
             {copy.invitedToWedding}
@@ -146,7 +150,7 @@ export function GuestHeroSection({
                 textShadow: heroImageUrl
                   ? '1px 1px 2px rgba(0,0,0,0.5)'
                   : 'none',
-                color: heroImageUrl ? '#ffffff' : PLUM,
+                color: heroImageUrl ? '#ffffff' : primaryColor,
               }}
             >
               {formatDate(weddingDate)}
@@ -174,7 +178,7 @@ export function GuestHeroSection({
                         textShadow: heroImageUrl
                           ? '1px 1px 2px rgba(0,0,0,0.5)'
                           : 'none',
-                        color: heroImageUrl ? '#ffffff' : PLUM,
+                        color: heroImageUrl ? '#ffffff' : primaryColor,
                       }}
                     >
                       {value}
@@ -185,7 +189,7 @@ export function GuestHeroSection({
                         textShadow: heroImageUrl
                           ? '1px 1px 2px rgba(0,0,0,0.5)'
                           : 'none',
-                        color: heroImageUrl ? '#ffffff' : PLUM,
+                        color: heroImageUrl ? '#ffffff' : primaryColor,
                       }}
                     >
                       {label}
@@ -200,8 +204,9 @@ export function GuestHeroSection({
                 location={calendarLocation}
                 description={calendarDescription}
                 uid={calendarUid}
-                textColor={PLUM}
-                borderColor={PLUM}
+                textColor={primaryColor}
+                borderColor={primaryColor}
+                backgroundColor={backgroundColor}
               />
             </>
           )}

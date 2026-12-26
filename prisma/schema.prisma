@@ -36,11 +36,16 @@ model WeddingSite {
   password    String?
 
   // Global Styles
-  primaryColor   String @default("#e4b6c6")
-  secondaryColor String @default("#d4a5a5")
-  accentColor    String @default("#9b7e7e")
-  headingFont    String @default("Playfair Display")
-  bodyFont       String @default("Lato")
+  primaryColor            String @default("#e4b6c6")
+  secondaryColor          String @default("#d4a5a5")
+  accentColor             String @default("#9b7e7e")
+  envelopeColor           String @default("#7c035c")
+  contentColor            String @default("#7c035c")
+  backgroundColor         String @default("#f0e4c1")
+  backgroundGradientColor String @default("#7c035c")
+  photoFrameColor         String @default("#f0e4c1")
+  headingFont             String @default("Playfair Display")
+  bodyFont                String @default("Lato")
 
   // Hero Section
   heroEnabled  Boolean   @default(true)
@@ -71,9 +76,13 @@ model WeddingSite {
   registryText    String?
   registryTextEn  String?
 
-  // Wedding Schedule
-  scheduleEnabled Boolean @default(false)
-  scheduleTitle   String  @default("Programa")
+  // Shared Event Details & Program
+  eventDate       DateTime?
+  eventLocation   String?
+  eventLocationEn String?
+  eventAddress    String?
+  scheduleEnabled Boolean   @default(true)
+  scheduleTitle   String    @default("Programa")
   scheduleTitleEn String?
 
   // Travel Guide Section

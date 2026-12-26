@@ -21,6 +21,34 @@ interface GlobalStylesSectionProps {
   control: Control<WeddingSiteFormData>;
 }
 
+const colorFields = [
+  {
+    name: 'envelopeColor',
+    label: 'Envelope Color',
+    description: 'Frame, text, and button on the opening screen before opening the invitation.',
+  },
+  {
+    name: 'contentColor',
+    label: 'Content Accent Color',
+    description: 'Titles, subtitles, buttons, borders, and icons inside the invitation (cover photo text stays white).',
+  },
+  {
+    name: 'backgroundColor',
+    label: 'Background Color',
+    description: 'Page background for the invitation, Wedding Details, and Travel Guide.',
+  },
+  {
+    name: 'backgroundGradientColor',
+    label: 'Gradient & Floating Dots Color',
+    description: 'Soft gradient overlay and floating decorative circles across the invitation and guide.',
+  },
+  {
+    name: 'photoFrameColor',
+    label: 'Photo Frame Color',
+    description: 'Border color around Our Story, Gallery, and Travel Guide photos.',
+  },
+] as const;
+
 export function GlobalStylesSection({
   register,
   errors,
@@ -34,85 +62,53 @@ export function GlobalStylesSection({
           Customize the colors and fonts for your wedding website
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-4">
-          <Controller
-            name="primaryColor"
-            control={control}
-            render={({ field }) => (
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Primary Color
-                </label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    {...field}
-                    className="w-16 h-10 p-1"
-                  />
-                  <Input type="text" {...field} className="flex-1" />
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {colorFields.map(({ name, label, description }) => (
+            <Controller
+              key={name}
+              name={name}
+              control={control}
+              render={({ field }) => (
+                <div className="space-y-2 rounded-lg border p-3">
+                  <div>
+                    <label className="text-sm font-medium">{label}</label>
+                    <p className="text-xs text-muted-foreground">{description}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      type="color"
+                      value={
+                        typeof field.value === 'string' &&
+                        /^#[0-9A-Fa-f]{6}$/.test(field.value)
+                          ? field.value
+                          : '#7c035c'
+                      }
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      className="h-10 w-16 p-1"
+                    />
+                    <Input
+                      type="text"
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      placeholder="#7c035c"
+                      className="flex-1 font-mono"
+                    />
+                  </div>
+                  {errors[name] && (
+                    <p className="text-sm text-red-500">
+                      {errors[name]?.message}
+                    </p>
+                  )}
                 </div>
-                {errors.primaryColor && (
-                  <p className="text-sm text-red-500">
-                    {errors.primaryColor.message}
-                  </p>
-                )}
-              </div>
-            )}
-          />
-
-          <Controller
-            name="secondaryColor"
-            control={control}
-            render={({ field }) => (
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Secondary Color
-                </label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    {...field}
-                    className="w-16 h-10 p-1"
-                  />
-                  <Input type="text" {...field} className="flex-1" />
-                </div>
-                {errors.secondaryColor && (
-                  <p className="text-sm text-red-500">
-                    {errors.secondaryColor.message}
-                  </p>
-                )}
-              </div>
-            )}
-          />
-
-          <Controller
-            name="accentColor"
-            control={control}
-            render={({ field }) => (
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Accent Color
-                </label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    {...field}
-                    className="w-16 h-10 p-1"
-                  />
-                  <Input type="text" {...field} className="flex-1" />
-                </div>
-                {errors.accentColor && (
-                  <p className="text-sm text-red-500">
-                    {errors.accentColor.message}
-                  </p>
-                )}
-              </div>
-            )}
-          />
+              )}
+            />
+          ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField
             label="Heading Font"
             name="headingFont"

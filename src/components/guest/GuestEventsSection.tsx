@@ -72,35 +72,16 @@ export function GuestEventsSection({
   const displayDate = date || headingEvent?.date;
   const displayLocation = location || headingEvent?.location;
   const displayAddress = address || headingEvent?.address || displayLocation;
-  const normalizeTitle = (title: string) =>
-    title
-      .trim()
-      .toLocaleLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-  const matchedScheduleItems = new Set<string>();
-  const eventItems = events.map((event) => {
-    const matchingScheduleItem = scheduleItems?.find(
-      (item) => normalizeTitle(item.title) === normalizeTitle(event.title),
-    );
-    if (matchingScheduleItem) {
-      matchedScheduleItems.add(matchingScheduleItem.id);
-    }
-    return {
-      id: matchingScheduleItem?.id || event.id,
-      title: matchingScheduleItem?.title || event.title,
-      time: matchingScheduleItem?.time || event.time,
-      description:
-        matchingScheduleItem?.description ??
-        (event.location === displayLocation ? null : event.location),
-    };
-  });
-  const items = [
-    ...eventItems,
-    ...(scheduleItems || []).filter(
-      (item) => !matchedScheduleItems.has(item.id),
-    ),
-  ];
+  const items =
+    scheduleItems && scheduleItems.length > 0
+      ? scheduleItems
+      : events.map((event) => ({
+          id: event.id,
+          title: event.title,
+          time: event.time,
+          description:
+            event.location === displayLocation ? null : event.location,
+        }));
 
   if (items.length === 0 && !displayDate && !displayLocation) {
     return null;
@@ -116,7 +97,7 @@ export function GuestEventsSection({
           className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
           style={{
             fontFamily: headingFont,
-            color: PLUM,
+            color: primaryColor,
           }}
         >
           {copy.whenWhere}
@@ -125,13 +106,13 @@ export function GuestEventsSection({
         {(displayDate || displayLocation) && (
           <div className="mb-8 flex flex-col items-center justify-center gap-3 text-center text-base sm:mb-10 sm:flex-row sm:gap-8 sm:text-lg">
             {displayDate && (
-              <p className="flex items-center gap-2" style={{ color: PLUM }}>
+              <p className="flex items-center gap-2" style={{ color: primaryColor }}>
                 <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{formatDate(displayDate)}</span>
               </p>
             )}
             {displayLocation && (
-              <p className="flex items-center gap-2" style={{ color: PLUM }}>
+              <p className="flex items-center gap-2" style={{ color: primaryColor }}>
                 <MapPin className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayAddress || displayLocation)}`}

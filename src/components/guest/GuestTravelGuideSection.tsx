@@ -13,15 +13,18 @@ interface GuestTravelGuideSectionProps {
   sections: GuideSection[];
   headingFont: string;
   bodyFont: string;
+  accentColor?: string;
+  frameColor?: string;
   collapsible?: boolean;
 }
 
-const guideColors = {
-  plum: PLUM,
-  beige: BEIGE,
-};
-
-function LinkedText({ text }: { text: string }) {
+function LinkedText({
+  text,
+  accentColor,
+}: {
+  text: string;
+  accentColor: string;
+}) {
   return (
     <>
       {text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
@@ -39,7 +42,7 @@ function LinkedText({ text }: { text: string }) {
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-2"
-              style={{ color: guideColors.plum }}
+              style={{ color: accentColor }}
             >
               {url}
             </a>
@@ -56,6 +59,8 @@ export function GuestTravelGuideSection({
   sections,
   headingFont,
   bodyFont,
+  accentColor = PLUM,
+  frameColor = BEIGE,
   collapsible = true,
 }: GuestTravelGuideSectionProps) {
   const visibleSections = sections.filter(
@@ -75,7 +80,7 @@ export function GuestTravelGuideSection({
       <div className="mx-auto max-w-5xl">
         <h2
           className="mb-10 text-center text-3xl font-bold sm:mb-14 sm:text-4xl md:text-5xl"
-          style={{ color: guideColors.plum, fontFamily: headingFont }}
+          style={{ color: accentColor, fontFamily: headingFont }}
         >
           {title}
         </h2>
@@ -89,20 +94,20 @@ export function GuestTravelGuideSection({
                     ? 'border-t px-5 pb-5 pt-4 sm:px-7 sm:pb-7'
                     : 'pb-7'
                 }
-                style={{ borderColor: guideColors.plum }}
+                style={{ borderColor: accentColor }}
               >
                 {section.imageUrl && (
                   <img
                     src={section.imageUrl}
                     alt={section.title}
                     className="mb-5 max-h-96 w-full rounded-lg object-cover"
-                    style={{ border: `4px solid ${guideColors.beige}` }}
+                    style={{ border: `4px solid ${frameColor}` }}
                     loading="lazy"
                   />
                 )}
                 {section.content && (
                   <p className="whitespace-pre-wrap text-base leading-relaxed text-gray-700">
-                    <LinkedText text={section.content} />
+                    <LinkedText text={section.content} accentColor={accentColor} />
                   </p>
                 )}
               </div>
@@ -112,7 +117,7 @@ export function GuestTravelGuideSection({
                 <h3
                   className="text-left text-xl font-semibold sm:text-2xl"
                   style={{
-                    color: guideColors.plum,
+                    color: accentColor,
                     fontFamily: headingFont,
                   }}
                 >
@@ -121,14 +126,14 @@ export function GuestTravelGuideSection({
                 <ChevronDown
                   aria-hidden="true"
                   className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180"
-                  style={{ color: guideColors.plum }}
+                  style={{ color: accentColor }}
                 />
               </summary>
             ) : (
               <h3
                 className="mb-3 text-xl font-semibold sm:text-2xl"
                 style={{
-                  color: guideColors.plum,
+                  color: accentColor,
                   fontFamily: headingFont,
                 }}
               >
@@ -140,7 +145,7 @@ export function GuestTravelGuideSection({
               <details
                 key={section.id}
                 className="group overflow-hidden rounded-xl shadow-sm"
-                style={{ borderTop: `3px solid ${guideColors.plum}` }}
+                style={{ borderTop: `3px solid ${accentColor}` }}
               >
                 {heading}
                 {content}
@@ -149,7 +154,7 @@ export function GuestTravelGuideSection({
               <article
                 key={section.id}
                 className="border-b py-7 last:border-b-0"
-                style={{ borderColor: guideColors.plum }}
+                style={{ borderColor: accentColor }}
               >
                 {heading}
                 {content}

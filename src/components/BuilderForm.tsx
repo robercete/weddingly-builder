@@ -13,8 +13,8 @@ import { weddingSiteService } from '../lib/api';
 import { GlobalStylesSection } from './sections/GlobalStylesSection';
 import { HeroSection } from './sections/HeroSection';
 import { EventsSection } from './sections/EventsSection';
-import { ScheduleSection } from './sections/ScheduleSection';
 import { PublishingSection } from './sections/PublishingSection';
+import { DEFAULT_THEME, normalizeHexColor } from './guest/theme';
 import { StorySection } from './sections/StorySection';
 import { GallerySection } from './sections/GallerySection';
 import { RegistrySection } from './sections/RegistrySection';
@@ -66,6 +66,156 @@ const getGuideSectionDefaults = (initialData?: WeddingSite) => {
   return travelGuideSectionDefaults;
 };
 
+const getEventDefaults = (initialData?: WeddingSite) => {
+  const legacyEvents = initialData?.events || [];
+  const ceremonyEvent =
+    legacyEvents.find((event) =>
+      /ceremon/i.test(`${event.title} ${event.titleEn || ''}`),
+    ) || legacyEvents[0];
+
+  const eventDate = initialData?.eventDate
+    ? new Date(initialData.eventDate)
+    : ceremonyEvent?.date
+      ? new Date(ceremonyEvent.date)
+      : initialData?.weddingDate
+        ? new Date(initialData.weddingDate)
+        : null;
+  const eventLocation =
+    initialData?.eventLocation ?? ceremonyEvent?.location ?? '';
+  const eventLocationEn =
+    initialData?.eventLocationEn ?? ceremonyEvent?.locationEn ?? '';
+  const eventAddress =
+    initialData?.eventAddress ?? ceremonyEvent?.address ?? '';
+
+  const scheduleItems =
+    initialData?.scheduleItems && initialData.scheduleItems.length > 0
+      ? initialData.scheduleItems.map((item) => ({
+          time: item.time,
+          title: item.title,
+          titleEn: item.titleEn || '',
+          description: item.description || '',
+          descriptionEn: item.descriptionEn || '',
+        }))
+      : legacyEvents.map((event) => ({
+          time: event.time,
+          title: event.title,
+          titleEn: event.titleEn || '',
+          description:
+            event.location && event.location !== eventLocation
+              ? event.location
+              : '',
+          descriptionEn:
+            event.locationEn && event.locationEn !== eventLocationEn
+              ? event.locationEn
+              : '',
+        }));
+
+  const scheduleEnabled = initialData
+    ? Boolean(
+        initialData.scheduleEnabled ||
+          scheduleItems.length > 0 ||
+          eventDate ||
+          eventLocation,
+      )
+    : true;
+
+  return {
+    eventDate,
+    eventLocation,
+    eventLocationEn,
+    eventAddress,
+    scheduleEnabled,
+    scheduleItems,
+  };
+};
+
+const buildFormDefaults = (initialData?: WeddingSite): WeddingSiteFormData => {
+  const eventDefaults = getEventDefaults(initialData);
+
+  return {
+    // Global Styles
+    envelopeColor: normalizeHexColor(
+      initialData?.envelopeColor,
+      DEFAULT_THEME.envelopeColor,
+    ),
+    contentColor: normalizeHexColor(
+      initialData?.contentColor,
+      DEFAULT_THEME.contentColor,
+    ),
+    backgroundColor: normalizeHexColor(
+      initialData?.backgroundColor,
+      DEFAULT_THEME.backgroundColor,
+    ),
+    backgroundGradientColor: normalizeHexColor(
+      initialData?.backgroundGradientColor,
+      DEFAULT_THEME.backgroundGradientColor,
+    ),
+    photoFrameColor: normalizeHexColor(
+      initialData?.photoFrameColor,
+      DEFAULT_THEME.photoFrameColor,
+    ),
+    headingFont: initialData?.headingFont || 'Playfair Display',
+    bodyFont: initialData?.bodyFont || 'Lato',
+
+    // Hero Section
+    heroEnabled: initialData?.heroEnabled ?? true,
+    brideName: initialData?.brideName || '',
+    groomName: initialData?.groomName || '',
+    weddingDate: initialData?.weddingDate
+      ? new Date(initialData.weddingDate)
+      : null,
+    heroImageUrl: initialData?.heroImageUrl || '',
+
+    // Story Section
+    storyEnabled: initialData?.storyEnabled ?? true,
+    storyTitle: initialData?.storyTitle || 'Our Story',
+    storyTitleEn: initialData?.storyTitleEn || '',
+    storyText: initialData?.storyText || '',
+    storyTextEn: initialData?.storyTextEn || '',
+    storyImage1Url: initialData?.storyImage1Url || '',
+    storyImage2Url: initialData?.storyImage2Url || '',
+
+    // Gallery Section
+    galleryEnabled: initialData?.galleryEnabled ?? false,
+    galleryTitle: initialData?.galleryTitle || 'Our Gallery',
+    galleryTitleEn: initialData?.galleryTitleEn || '',
+    galleryImages: initialData?.galleryImages || [],
+
+    // Registry Section
+    registryEnabled: initialData?.registryEnabled ?? true,
+    registryTitle: initialData?.registryTitle || 'Gift Registry',
+    registryTitleEn: initialData?.registryTitleEn || '',
+    registryText: initialData?.registryText || '',
+    registryTextEn: initialData?.registryTextEn || '',
+
+    // Travel Guide Section
+    guideEnabled: initialData?.guideEnabled ?? false,
+    guideTitle: initialData?.guideTitle || 'De aquí y de allá',
+    guideTitleEn: initialData?.guideTitleEn || 'From Here and There',
+    guideSections: getGuideSectionDefaults(initialData),
+
+    // Music Section
+    musicEnabled: initialData?.musicEnabled ?? true,
+    musicUrl: initialData?.musicUrl || '',
+    musicTitle: initialData?.musicTitle || '',
+    musicArtist: initialData?.musicArtist || '',
+
+    // Publishing
+    slug: initialData?.slug || '',
+    password: initialData?.password || '',
+
+    // Unified Event Details & Program
+    eventDate: eventDefaults.eventDate,
+    eventLocation: eventDefaults.eventLocation,
+    eventLocationEn: eventDefaults.eventLocationEn,
+    eventAddress: eventDefaults.eventAddress,
+    scheduleEnabled: eventDefaults.scheduleEnabled,
+    scheduleTitle: initialData?.scheduleTitle || 'Programa',
+    scheduleTitleEn: initialData?.scheduleTitleEn || '',
+    scheduleItems: eventDefaults.scheduleItems,
+  };
+};
+
 export default function BuilderForm({
   initialData,
   onSave,
@@ -75,87 +225,7 @@ export default function BuilderForm({
 
   const form = useForm<WeddingSiteFormData>({
     resolver: zodResolver(weddingSiteSchema),
-    defaultValues: {
-      // Global Styles
-      primaryColor: initialData?.primaryColor || '#e4b6c6',
-      secondaryColor: initialData?.secondaryColor || '#d4a5a5',
-      accentColor: initialData?.accentColor || '#9b7e7e',
-      headingFont: initialData?.headingFont || 'Playfair Display',
-      bodyFont: initialData?.bodyFont || 'Lato',
-
-      // Hero Section
-      heroEnabled: initialData?.heroEnabled ?? true,
-      brideName: initialData?.brideName || '',
-      groomName: initialData?.groomName || '',
-      weddingDate: initialData?.weddingDate
-        ? new Date(initialData.weddingDate)
-        : null,
-      heroImageUrl: initialData?.heroImageUrl || '',
-
-      // Story Section
-      storyEnabled: initialData?.storyEnabled ?? true,
-      storyTitle: initialData?.storyTitle || 'Our Story',
-      storyTitleEn: initialData?.storyTitleEn || '',
-      storyText: initialData?.storyText || '',
-      storyTextEn: initialData?.storyTextEn || '',
-      storyImage1Url: initialData?.storyImage1Url || '',
-      storyImage2Url: initialData?.storyImage2Url || '',
-
-      // Gallery Section
-      galleryEnabled: initialData?.galleryEnabled ?? false,
-      galleryTitle: initialData?.galleryTitle || 'Our Gallery',
-      galleryTitleEn: initialData?.galleryTitleEn || '',
-      galleryImages: initialData?.galleryImages || [],
-
-      // Registry Section
-      registryEnabled: initialData?.registryEnabled ?? true,
-      registryTitle: initialData?.registryTitle || 'Gift Registry',
-      registryTitleEn: initialData?.registryTitleEn || '',
-      registryText: initialData?.registryText || '',
-      registryTextEn: initialData?.registryTextEn || '',
-
-      // Travel Guide Section
-      guideEnabled: initialData?.guideEnabled ?? false,
-      guideTitle: initialData?.guideTitle || 'De aquí y de allá',
-      guideTitleEn: initialData?.guideTitleEn || 'From Here and There',
-      guideSections: getGuideSectionDefaults(initialData),
-
-      // Music Section
-      musicEnabled: initialData?.musicEnabled ?? true,
-      musicUrl: initialData?.musicUrl || '',
-      musicTitle: initialData?.musicTitle || '',
-      musicArtist: initialData?.musicArtist || '',
-
-      // Publishing
-      slug: initialData?.slug || '',
-      password: initialData?.password || '',
-
-      // Events
-      events:
-        initialData?.events?.map((event) => ({
-          id: event.id,
-          title: event.title,
-          titleEn: event.titleEn || '',
-          date: new Date(event.date),
-          time: event.time,
-          location: event.location,
-          locationEn: event.locationEn || '',
-          address: event.address,
-        })) || [],
-
-      // Wedding Program
-      scheduleEnabled: initialData?.scheduleEnabled ?? false,
-      scheduleTitle: initialData?.scheduleTitle || 'Programa',
-      scheduleTitleEn: initialData?.scheduleTitleEn || '',
-      scheduleItems:
-        initialData?.scheduleItems?.map((item) => ({
-          time: item.time,
-          title: item.title,
-          titleEn: item.titleEn || '',
-          description: item.description || '',
-          descriptionEn: item.descriptionEn || '',
-        })) || [],
-    },
+    defaultValues: buildFormDefaults(initialData),
   });
 
   const {
@@ -167,10 +237,6 @@ export default function BuilderForm({
     formState: { errors, isSubmitting },
   } = form;
 
-  const eventsArray = useFieldArray({
-    control,
-    name: 'events',
-  });
   const scheduleItemsArray = useFieldArray({
     control,
     name: 'scheduleItems',
@@ -183,69 +249,7 @@ export default function BuilderForm({
   // Update form when initialData changes
   useEffect(() => {
     if (initialData) {
-      form.reset({
-        primaryColor: initialData.primaryColor || '#e4b6c6',
-        secondaryColor: initialData.secondaryColor || '#d4a5a5',
-        accentColor: initialData.accentColor || '#9b7e7e',
-        headingFont: initialData.headingFont || 'Playfair Display',
-        bodyFont: initialData.bodyFont || 'Lato',
-        heroEnabled: initialData.heroEnabled ?? true,
-        brideName: initialData.brideName || '',
-        groomName: initialData.groomName || '',
-        weddingDate: initialData.weddingDate
-          ? new Date(initialData.weddingDate)
-          : null,
-        heroImageUrl: initialData.heroImageUrl || '',
-        storyEnabled: initialData.storyEnabled ?? true,
-        storyTitle: initialData.storyTitle || 'Our Story',
-        storyTitleEn: initialData.storyTitleEn || '',
-        storyText: initialData.storyText || '',
-        storyTextEn: initialData.storyTextEn || '',
-        storyImage1Url: initialData.storyImage1Url || '',
-        storyImage2Url: initialData.storyImage2Url || '',
-        galleryEnabled: initialData.galleryEnabled ?? false,
-        galleryTitle: initialData.galleryTitle || 'Our Gallery',
-        galleryTitleEn: initialData.galleryTitleEn || '',
-        galleryImages: initialData.galleryImages || [],
-        registryEnabled: initialData.registryEnabled ?? true,
-        registryTitle: initialData.registryTitle || 'Gift Registry',
-        registryTitleEn: initialData.registryTitleEn || '',
-        registryText: initialData.registryText || '',
-        registryTextEn: initialData.registryTextEn || '',
-        guideEnabled: initialData.guideEnabled ?? false,
-        guideTitle: initialData.guideTitle || 'De aquí y de allá',
-        guideTitleEn:
-          initialData.guideTitleEn || 'From Here and There',
-        guideSections: getGuideSectionDefaults(initialData),
-        musicEnabled: initialData.musicEnabled ?? true,
-        musicUrl: initialData.musicUrl || '',
-        musicTitle: initialData.musicTitle || '',
-        musicArtist: initialData.musicArtist || '',
-        slug: initialData.slug || '',
-        password: initialData.password || '',
-        events:
-          initialData.events?.map((event) => ({
-            id: event.id,
-            title: event.title,
-            titleEn: event.titleEn || '',
-            date: new Date(event.date),
-            time: event.time,
-            location: event.location,
-            locationEn: event.locationEn || '',
-            address: event.address,
-          })) || [],
-        scheduleEnabled: initialData.scheduleEnabled ?? false,
-        scheduleTitle: initialData.scheduleTitle || 'Programa',
-        scheduleTitleEn: initialData.scheduleTitleEn || '',
-        scheduleItems:
-          initialData.scheduleItems?.map((item) => ({
-            time: item.time,
-            title: item.title,
-            titleEn: item.titleEn || '',
-            description: item.description || '',
-            descriptionEn: item.descriptionEn || '',
-          })) || [],
-      });
+      form.reset(buildFormDefaults(initialData));
     }
   }, [initialData, form]);
 
@@ -364,12 +368,6 @@ export default function BuilderForm({
         register={register}
         errors={errors}
         control={control}
-        eventsArray={eventsArray}
-      />
-
-      <ScheduleSection
-        register={register}
-        errors={errors}
         enabled={watch('scheduleEnabled')}
         scheduleItemsArray={scheduleItemsArray}
       />

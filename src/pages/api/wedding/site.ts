@@ -76,6 +76,18 @@ export const POST: APIRoute = async (context) => {
     const existingSite = await getWeddingSiteForUser(session.userId);
 
     const { events, guideSections, scheduleItems, ...siteData } = data;
+    const normalizedSiteData = {
+      ...siteData,
+      weddingDate: siteData.weddingDate
+        ? new Date(siteData.weddingDate)
+        : null,
+      eventDate: siteData.eventDate
+        ? new Date(siteData.eventDate)
+        : null,
+      eventLocation: siteData.eventLocation?.trim() || null,
+      eventLocationEn: siteData.eventLocationEn?.trim() || null,
+      eventAddress: siteData.eventAddress?.trim() || null,
+    };
 
     let weddingSite: Awaited<
       ReturnType<typeof prisma.weddingSite.create>
@@ -85,12 +97,7 @@ export const POST: APIRoute = async (context) => {
       // Update existing site
       weddingSite = await prisma.weddingSite.update({
         where: { id: existingSite.id },
-        data: {
-          ...siteData,
-          weddingDate: siteData.weddingDate
-            ? new Date(siteData.weddingDate)
-            : null,
-        },
+        data: normalizedSiteData,
         include: weddingSiteIncludes,
       });
     } else {
@@ -99,10 +106,7 @@ export const POST: APIRoute = async (context) => {
         data: {
           userId: session.userId,
           slug: siteData.slug || `wedding-${Date.now()}`,
-          ...siteData,
-          weddingDate: siteData.weddingDate
-            ? new Date(siteData.weddingDate)
-            : null,
+          ...normalizedSiteData,
         },
         include: weddingSiteIncludes,
       });

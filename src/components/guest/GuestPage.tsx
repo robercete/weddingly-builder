@@ -21,14 +21,19 @@ import {
   guestCopy,
   type GuestLanguage,
 } from './GuestLanguageContext';
-import { BEIGE, PLUM } from './theme';
+import {
+  DEFAULT_THEME,
+  normalizeHexColor,
+} from './theme';
 
 function LanguageSelector({
   language,
   onChange,
+  accentColor,
 }: {
   language: GuestLanguage;
   onChange: (language: GuestLanguage) => void;
+  accentColor: string;
 }) {
   return (
     <nav
@@ -45,8 +50,8 @@ function LanguageSelector({
             language === option ? 'text-white' : 'hover:bg-white/70'
           }`}
           style={{
-            backgroundColor: language === option ? PLUM : 'transparent',
-            color: language === option ? '#ffffff' : PLUM,
+            backgroundColor: language === option ? accentColor : 'transparent',
+            color: language === option ? '#ffffff' : accentColor,
           }}
         >
           {option === 'es' ? 'Español' : 'English'}
@@ -63,6 +68,11 @@ interface WeddingSite {
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  envelopeColor?: string | null;
+  contentColor?: string | null;
+  backgroundColor?: string | null;
+  backgroundGradientColor?: string | null;
+  photoFrameColor?: string | null;
   headingFont: string;
   bodyFont: string;
   heroEnabled: boolean;
@@ -70,6 +80,10 @@ interface WeddingSite {
   groomName?: string;
   weddingDate?: string;
   heroImageUrl?: string;
+  eventDate?: string | null;
+  eventLocation?: string | null;
+  eventLocationEn?: string | null;
+  eventAddress?: string | null;
   storyEnabled: boolean;
   storyTitle: string;
   storyTitleEn?: string | null;
@@ -299,11 +313,12 @@ export default function GuestPage({
         <LanguageSelector
           language={language}
           onChange={handleLanguageChange}
+          accentColor={DEFAULT_THEME.contentColor}
         />
         <PasswordPrompt
           onSubmit={handlePasswordSubmit}
           error={passwordError || undefined}
-          primaryColor={PLUM}
+          primaryColor={DEFAULT_THEME.contentColor}
           headingFont={weddingSite?.headingFont}
         />
       </GuestLanguageProvider>
@@ -314,10 +329,35 @@ export default function GuestPage({
     return null;
   }
 
+  const theme = {
+    envelopeColor: normalizeHexColor(
+      weddingSite.envelopeColor,
+      DEFAULT_THEME.envelopeColor,
+    ),
+    contentColor: normalizeHexColor(
+      weddingSite.contentColor,
+      DEFAULT_THEME.contentColor,
+    ),
+    backgroundColor: normalizeHexColor(
+      weddingSite.backgroundColor,
+      DEFAULT_THEME.backgroundColor,
+    ),
+    backgroundGradientColor: normalizeHexColor(
+      weddingSite.backgroundGradientColor,
+      DEFAULT_THEME.backgroundGradientColor,
+    ),
+    photoFrameColor: normalizeHexColor(
+      weddingSite.photoFrameColor,
+      DEFAULT_THEME.photoFrameColor,
+    ),
+  };
+
   const displayedSite =
     language === 'en'
       ? {
           ...weddingSite,
+          eventLocation:
+            weddingSite.eventLocationEn?.trim() || weddingSite.eventLocation,
           storyTitle:
             weddingSite.storyTitleEn?.trim() || weddingSite.storyTitle,
           storyText:
@@ -360,6 +400,27 @@ export default function GuestPage({
   const ceremonyEvent = displayedSite.events.find((event) =>
     /ceremon/i.test(`${event.title} ${event.titleEn || ''}`),
   );
+  const ceremonyScheduleItem =
+    displayedSite.scheduleItems?.find((item) =>
+      /ceremon/i.test(`${item.title} ${item.titleEn || ''}`),
+    ) || displayedSite.scheduleItems?.[0];
+  const sharedEventDate =
+    displayedSite.eventDate ?? ceremonyEvent?.date ?? displayedSite.weddingDate;
+  const sharedEventLocation =
+    displayedSite.eventLocation?.trim() ||
+    ceremonyEvent?.location ||
+    displayedSite.events[0]?.location;
+  const sharedEventAddress =
+    displayedSite.eventAddress?.trim() ||
+    ceremonyEvent?.address ||
+    displayedSite.events[0]?.address;
+  const countdownTime = ceremonyScheduleItem?.time || ceremonyEvent?.time;
+  const shouldShowEvents =
+    (displayedSite.scheduleEnabled ?? true) &&
+    (Boolean(sharedEventDate) ||
+      Boolean(sharedEventLocation) ||
+      (displayedSite.scheduleItems?.length ?? 0) > 0 ||
+      displayedSite.events.length > 0);
   const hasGuideContent =
     displayedSite.guideEnabled &&
     displayedSite.guideSections?.some(
@@ -416,26 +477,27 @@ export default function GuestPage({
         <LanguageSelector
           language={language}
           onChange={handleLanguageChange}
+          accentColor={theme.contentColor}
         />
         <main
           className="relative min-h-screen px-4 py-20"
           style={{
-            backgroundColor: BEIGE,
-            backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 62%, ${PLUM}20 100%)`,
+            backgroundColor: theme.backgroundColor,
+            backgroundImage: `linear-gradient(135deg, ${theme.backgroundColor} 0%, ${theme.backgroundColor} 62%, ${theme.backgroundGradientColor}20 100%)`,
             fontFamily: displayedSite.bodyFont,
           }}
         >
           <FloatingDecorations
-            primaryColor={PLUM}
-            secondaryColor={PLUM}
-            accentColor={PLUM}
+            primaryColor={theme.backgroundGradientColor}
+            secondaryColor={theme.backgroundGradientColor}
+            accentColor={theme.backgroundGradientColor}
           />
           <div className="relative z-10">
             <div className="mx-auto mb-6 flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <a
                 href={invitationHref}
                 className="font-medium underline underline-offset-4"
-                style={{ color: PLUM }}
+                style={{ color: theme.contentColor }}
               >
                 ← {copy.backToInvitation}
               </a>
@@ -446,7 +508,7 @@ export default function GuestPage({
                   disabled={isGeneratingPdf}
                   aria-busy={isGeneratingPdf}
                   className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-                  style={{ backgroundColor: PLUM }}
+                  style={{ backgroundColor: theme.contentColor }}
                 >
                   <Download aria-hidden="true" className="h-4 w-4" />
                   {isGeneratingPdf
@@ -461,6 +523,8 @@ export default function GuestPage({
                 sections={travelGuideSections}
                 headingFont={displayedSite.headingFont}
                 bodyFont={displayedSite.bodyFont}
+                accentColor={theme.contentColor}
+                frameColor={theme.photoFrameColor}
               />
             ) : (
               <p className="mx-auto max-w-5xl text-center text-gray-700">
@@ -478,6 +542,7 @@ export default function GuestPage({
       <LanguageSelector
         language={language}
         onChange={handleLanguageChange}
+        accentColor={theme.contentColor}
       />
       {/* Music Player - Always shown if enabled */}
       {displayedSite.musicEnabled && displayedSite.musicUrl && (
@@ -485,7 +550,8 @@ export default function GuestPage({
           musicUrl={displayedSite.musicUrl}
           musicTitle={displayedSite.musicTitle}
           musicArtist={displayedSite.musicArtist}
-          primaryColor={PLUM}
+          primaryColor={theme.contentColor}
+          backgroundColor={theme.backgroundColor}
           onUserInteraction={handleEnvelopeOpen}
         />
       )}
@@ -500,8 +566,9 @@ export default function GuestPage({
           >
             <EnvelopeInvitation
               guestName={guestName || undefined}
-              primaryColor={PLUM}
-              secondaryColor={BEIGE}
+              primaryColor={theme.envelopeColor}
+              secondaryColor={theme.backgroundColor}
+              gradientColor={theme.backgroundGradientColor}
               headingFont={displayedSite.headingFont}
               onOpen={handleEnvelopeOpen}
             />
@@ -518,15 +585,15 @@ export default function GuestPage({
           className="relative"
           style={{
             fontFamily: displayedSite.bodyFont,
-            backgroundColor: BEIGE,
-            backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 48%, ${PLUM}20 100%)`,
+            backgroundColor: theme.backgroundColor,
+            backgroundImage: `linear-gradient(135deg, ${theme.backgroundColor} 0%, ${theme.backgroundColor} 48%, ${theme.backgroundGradientColor}20 100%)`,
           }}
         >
           {/* Floating Decorations */}
           <FloatingDecorations
-            primaryColor={PLUM}
-            secondaryColor={PLUM}
-            accentColor={PLUM}
+            primaryColor={theme.backgroundGradientColor}
+            secondaryColor={theme.backgroundGradientColor}
+            accentColor={theme.backgroundGradientColor}
           />
 
           {/* Content with higher z-index */}
@@ -535,23 +602,21 @@ export default function GuestPage({
             {displayedSite.heroEnabled && (
               <ScrollAnimationWrapper delay={0.2}>
                 <GuestHeroSection
-                  weddingDate={displayedSite.weddingDate}
-                  countdownDate={
-                    ceremonyEvent?.date ?? displayedSite.weddingDate
-                  }
-                  countdownTime={ceremonyEvent?.time}
+                  weddingDate={sharedEventDate}
+                  countdownDate={sharedEventDate}
+                  countdownTime={countdownTime}
                   calendarTitle={`${copy.weddingCalendarTitle}${
                     displayedSite.brideName || displayedSite.groomName
                       ? `: ${[displayedSite.brideName, displayedSite.groomName].filter(Boolean).join(' & ')}`
                       : ''
                   }`}
-                  calendarLocation={
-                    ceremonyEvent?.address || ceremonyEvent?.location
-                  }
+                  calendarLocation={sharedEventAddress || sharedEventLocation}
                   calendarDescription={copy.weddingCalendarDescription}
                   calendarUid={displayedSite.slug}
                   heroImageUrl={displayedSite.heroImageUrl}
-                  primaryColor={PLUM}
+                  primaryColor={theme.contentColor}
+                  backgroundColor={theme.backgroundColor}
+                  gradientColor={theme.backgroundGradientColor}
                   headingFont={displayedSite.headingFont}
                   guestName={guestName || undefined}
                 />
@@ -560,14 +625,18 @@ export default function GuestPage({
             {/* Story */}
             {displayedSite.storyEnabled && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <ScrollAnimationWrapper>
                   <GuestStorySection
                     storyTitle={displayedSite.storyTitle}
                     storyText={displayedSite.storyText}
                     storyImage1Url={displayedSite.storyImage1Url}
                     storyImage2Url={displayedSite.storyImage2Url}
-                    primaryColor={BEIGE}
+                    primaryColor={theme.photoFrameColor}
+                    accentColor={theme.contentColor}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
                   />
@@ -576,30 +645,21 @@ export default function GuestPage({
             )}
 
             {/* When & Where */}
-            {(displayedSite.events.length > 0 ||
-              (displayedSite.scheduleItems?.length ?? 0) > 0 ||
-              displayedSite.weddingDate) && (
+            {shouldShowEvents && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <ScrollAnimationWrapper>
                   <GuestEventsSection
                     events={displayedSite.events}
-                    scheduleItems={
-                      displayedSite.scheduleEnabled
-                        ? displayedSite.scheduleItems || []
-                        : []
-                    }
-                    date={ceremonyEvent?.date ?? displayedSite.weddingDate}
-                    location={
-                      ceremonyEvent?.location ??
-                      displayedSite.events[0]?.location
-                    }
-                    address={
-                      ceremonyEvent?.address ??
-                      displayedSite.events[0]?.address
-                    }
-                    primaryColor={PLUM}
-                    secondaryColor={PLUM}
+                    scheduleItems={displayedSite.scheduleItems || []}
+                    date={sharedEventDate}
+                    location={sharedEventLocation}
+                    address={sharedEventAddress}
+                    primaryColor={theme.contentColor}
+                    secondaryColor={theme.contentColor}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
                   />
@@ -610,13 +670,18 @@ export default function GuestPage({
             {/* Wedding details */}
             {hasGuideContent && weddingDetailsSection && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <ScrollAnimationWrapper>
                   <GuestTravelGuideSection
                     title={weddingDetailsSection.title}
                     sections={[weddingDetailsSection]}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
+                    accentColor={theme.contentColor}
+                    frameColor={theme.photoFrameColor}
                     collapsible={false}
                   />
                 </ScrollAnimationWrapper>
@@ -626,7 +691,10 @@ export default function GuestPage({
             {/* Travel guide */}
             {hasGuideContent && travelGuideSections.length > 0 && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <section
                   className="px-4 py-14 text-center"
                   style={{ backgroundColor: 'transparent' }}
@@ -635,7 +703,7 @@ export default function GuestPage({
                     <h2
                       className="mb-6 text-3xl font-bold sm:text-4xl"
                       style={{
-                        color: PLUM,
+                        color: theme.contentColor,
                         fontFamily: displayedSite.headingFont,
                       }}
                     >
@@ -644,7 +712,7 @@ export default function GuestPage({
                     <a
                       href={travelGuideHref}
                       className="inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                      style={{ backgroundColor: PLUM }}
+                      style={{ backgroundColor: theme.contentColor }}
                     >
                       {copy.travelGuideLink}
                     </a>
@@ -656,11 +724,15 @@ export default function GuestPage({
             {/* Gifts */}
             {displayedSite.registryEnabled && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <ScrollAnimationWrapper>
                   <GuestRegistrySection
                     registryTitle={displayedSite.registryTitle}
                     registryText={displayedSite.registryText}
+                    accentColor={theme.contentColor}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
                   />
@@ -671,11 +743,16 @@ export default function GuestPage({
             {/* Optional gallery */}
             {displayedSite.galleryEnabled && (
               <>
-                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <SectionDivider
+                  primaryColor={theme.contentColor}
+                  accentColor={theme.contentColor}
+                />
                 <ScrollAnimationWrapper>
                   <GuestGallerySection
                     galleryTitle={displayedSite.galleryTitle}
                     galleryImages={displayedSite.galleryImages}
+                    accentColor={theme.contentColor}
+                    frameColor={theme.photoFrameColor}
                     headingFont={displayedSite.headingFont}
                   />
                 </ScrollAnimationWrapper>
@@ -683,15 +760,18 @@ export default function GuestPage({
             )}
 
             {/* RSVP */}
-            <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+            <SectionDivider
+              primaryColor={theme.contentColor}
+              accentColor={theme.contentColor}
+            />
             <ScrollAnimationWrapper>
               <section
                 className="relative overflow-hidden px-4 py-16 sm:py-16"
                 style={{ backgroundColor: 'transparent' }}
               >
                 <CornerDecorations
-                  primaryColor={PLUM}
-                  secondaryColor={PLUM}
+                  primaryColor={theme.contentColor}
+                  secondaryColor={theme.contentColor}
                 />
 
                 <div className="relative z-10 mx-auto max-w-2xl">
@@ -699,7 +779,7 @@ export default function GuestPage({
                     className="mb-8 text-center text-3xl font-bold sm:mb-12 sm:text-4xl md:text-5xl"
                     style={{
                       fontFamily: displayedSite.headingFont,
-                      color: PLUM,
+                      color: theme.contentColor,
                     }}
                   >
                     {copy.rsvp}
@@ -708,24 +788,25 @@ export default function GuestPage({
                   <div
                     className="relative overflow-hidden rounded-lg border p-6 shadow-lg sm:p-8"
                     style={{
-                      backgroundColor: `${BEIGE}ee`,
-                      borderColor: `${PLUM}30`,
+                      backgroundColor: `${theme.backgroundColor}ee`,
+                      borderColor: `${theme.contentColor}30`,
                     }}
                   >
                     <div
                       className="absolute right-0 top-0 h-32 w-32 rounded-full opacity-10 blur-2xl"
-                      style={{ backgroundColor: PLUM }}
+                      style={{ backgroundColor: theme.contentColor }}
                     />
                     <div
                       className="absolute bottom-0 left-0 h-32 w-32 rounded-full opacity-10 blur-2xl"
-                      style={{ backgroundColor: PLUM }}
+                      style={{ backgroundColor: theme.contentColor }}
                     />
 
                     <div className="relative z-10">
                       <RSVPForm
                         siteSlug={displayedSite.slug}
-                        primaryColor={PLUM}
-                        accentColor={PLUM}
+                        primaryColor={theme.contentColor}
+                        accentColor={theme.contentColor}
+                        backgroundColor={theme.backgroundColor}
                         guestName={guestName || undefined}
                       />
                     </div>
@@ -741,7 +822,10 @@ export default function GuestPage({
               >
                 <p>
                   {copy.footerCredit}{' '}
-                  <span className="font-semibold" style={{ color: PLUM }}>
+                  <span
+                    className="font-semibold"
+                    style={{ color: theme.contentColor }}
+                  >
                     The Evermore
                   </span>
                 </p>

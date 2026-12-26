@@ -2,13 +2,14 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { useGuestLanguage } from './GuestLanguageContext';
-import { BEIGE, PLUM } from './theme';
+import { BEIGE } from './theme';
 
 interface MusicPlayerProps {
   musicUrl: string;
   musicTitle?: string;
   musicArtist?: string;
   primaryColor: string;
+  backgroundColor?: string;
   onUserInteraction?: () => void;
 }
 
@@ -17,6 +18,7 @@ export function MusicPlayer({
   musicTitle,
   musicArtist,
   primaryColor,
+  backgroundColor = BEIGE,
   onUserInteraction,
 }: MusicPlayerProps) {
   const { copy } = useGuestLanguage();
@@ -146,8 +148,10 @@ export function MusicPlayer({
                     onClick={togglePlay}
                     className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
                     style={{
-                      backgroundColor: isPlaying ? `${primaryColor}20` : BEIGE,
-                      color: PLUM,
+                      backgroundColor: isPlaying
+                        ? `${primaryColor}20`
+                        : backgroundColor,
+                      color: primaryColor,
                     }}
                     aria-label={isPlaying ? copy.pause : copy.play}
                   >
@@ -168,8 +172,10 @@ export function MusicPlayer({
                     onClick={toggleMute}
                     className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
                     style={{
-                      backgroundColor: !isMuted ? `${primaryColor}20` : BEIGE,
-                      color: PLUM,
+                      backgroundColor: !isMuted
+                        ? `${primaryColor}20`
+                        : backgroundColor,
+                      color: primaryColor,
                     }}
                     aria-label={isMuted ? copy.unmute : copy.mute}
                   >
@@ -186,7 +192,7 @@ export function MusicPlayer({
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setShowPlayer(false)}
                     className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-                    style={{ backgroundColor: BEIGE, color: PLUM }}
+                    style={{ backgroundColor, color: primaryColor }}
                     aria-label={copy.closePlayer}
                   >
                     <span className="text-lg leading-none">

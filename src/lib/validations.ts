@@ -17,17 +17,17 @@ export const scheduleItemSchema = z.object({
   descriptionEn: z.string().optional(),
 });
 
+const hexColorSchema = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format (use #RRGGBB)');
+
 // Global Styles Schema
 export const globalStylesSchema = z.object({
-  primaryColor: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format'),
-  secondaryColor: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format'),
-  accentColor: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format'),
+  envelopeColor: hexColorSchema,
+  contentColor: hexColorSchema,
+  backgroundColor: hexColorSchema,
+  backgroundGradientColor: hexColorSchema,
+  photoFrameColor: hexColorSchema,
   headingFont: z.string().min(1, 'Heading font is required'),
   bodyFont: z.string().min(1, 'Body font is required'),
 });
@@ -123,9 +123,14 @@ export const publishingSchema = z.object({
 // Complete Wedding Site Schema
 export const weddingSiteSchema = z.object({
   // Global Styles
-  primaryColor: z.string(),
-  secondaryColor: z.string(),
-  accentColor: z.string(),
+  primaryColor: z.string().optional(),
+  secondaryColor: z.string().optional(),
+  accentColor: z.string().optional(),
+  envelopeColor: hexColorSchema,
+  contentColor: hexColorSchema,
+  backgroundColor: hexColorSchema,
+  backgroundGradientColor: hexColorSchema,
+  photoFrameColor: hexColorSchema,
   headingFont: z.string(),
   bodyFont: z.string(),
 
@@ -158,7 +163,11 @@ export const weddingSiteSchema = z.object({
   registryText: z.string().optional(),
   registryTextEn: z.string().optional(),
 
-  // Wedding Schedule
+  // Shared Event Details & Program
+  eventDate: z.date().optional().nullable(),
+  eventLocation: z.string().optional(),
+  eventLocationEn: z.string().optional(),
+  eventAddress: z.string().optional(),
   scheduleEnabled: z.boolean(),
   scheduleTitle: z.string().min(1),
   scheduleTitleEn: z.string().optional(),
@@ -181,8 +190,8 @@ export const weddingSiteSchema = z.object({
   password: z.string().optional(),
   isPublished: z.boolean().optional(),
 
-  // Events
-  events: z.array(eventSchema),
+  // Events (legacy, optional)
+  events: z.array(eventSchema).optional(),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
@@ -229,6 +238,11 @@ export interface WeddingSite {
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  envelopeColor?: string;
+  contentColor?: string;
+  backgroundColor?: string;
+  backgroundGradientColor?: string;
+  photoFrameColor?: string;
   headingFont: string;
   bodyFont: string;
   heroEnabled: boolean;
@@ -252,6 +266,10 @@ export interface WeddingSite {
   registryTitleEn: string | null;
   registryText: string | null;
   registryTextEn: string | null;
+  eventDate?: Date | null;
+  eventLocation?: string | null;
+  eventLocationEn?: string | null;
+  eventAddress?: string | null;
   scheduleEnabled: boolean;
   scheduleTitle: string;
   scheduleTitleEn: string | null;

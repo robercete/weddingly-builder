@@ -52,11 +52,16 @@ export const weddingSiteService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...data,
-        weddingDate: data.weddingDate?.toISOString(),
-        events: data.events.map((e) => ({
-          ...e,
-          date: e.date.toISOString(),
-        })),
+        weddingDate: data.weddingDate?.toISOString() ?? null,
+        eventDate: data.eventDate?.toISOString() ?? null,
+        ...(data.events
+          ? {
+              events: data.events.map((e) => ({
+                ...e,
+                date: e.date.toISOString(),
+              })),
+            }
+          : {}),
         guideSections: data.guideSections,
       }),
     });

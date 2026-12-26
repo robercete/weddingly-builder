@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '../ui/card';
 import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { Calendar } from '../ui/calendar';
 import {
@@ -20,7 +21,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../ui/popover';
-import { CalendarIcon, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarIcon,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import type { WeddingSiteFormData } from '../../lib/validations';
 
@@ -28,9 +35,10 @@ interface EventsSectionProps {
   register: UseFormRegister<WeddingSiteFormData>;
   errors: FieldErrors<WeddingSiteFormData>;
   control: Control<WeddingSiteFormData>;
-  eventsArray: UseFieldArrayReturn<
+  enabled: boolean;
+  scheduleItemsArray: UseFieldArrayReturn<
     WeddingSiteFormData,
-    'events',
+    'scheduleItems',
     'id'
   >;
 }
@@ -39,110 +47,53 @@ export function EventsSection({
   register,
   errors,
   control,
-  eventsArray,
+  enabled,
+  scheduleItemsArray,
 }: EventsSectionProps) {
-  const { fields, append, remove } = eventsArray;
-
-  const addEvent = () => {
-    append({
-      title: '',
-      titleEn: '',
-      date: new Date(),
-      time: '',
-      location: '',
-      locationEn: '',
-      address: '',
-    });
-  };
+  const { fields, append, remove, move } = scheduleItemsArray;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Event Details</CardTitle>
-        <CardDescription>
-          Add ceremony, reception, and other events. English titles and
-          location names are optional.
-        </CardDescription>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <CardTitle>Event Details</CardTitle>
+            <CardDescription>
+              Set the shared date and venue for all events, then add each moment
+              of the day below (title on the left; time and italic description
+              on the right).
+            </CardDescription>
+          </div>
+          <label className="flex shrink-0 cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              {...register('scheduleEnabled')}
+              className="h-4 w-4"
+            />
+            <span className="text-sm font-medium">Enabled</span>
+          </label>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {fields.map((field, index) => (
-          <div
-            key={field.id}
-            className="p-4 border rounded-lg space-y-3"
-          >
-            <div className="flex justify-between items-start">
-              <h4 className="font-medium">Event {index + 1}</h4>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => remove(index)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+
+      {enabled && (
+        <CardContent className="space-y-6">
+          {/* Shared Date & Location */}
+          <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+            <div>
+              <h4 className="font-medium">Shared Date &amp; Venue</h4>
+              <p className="text-xs text-muted-foreground">
+                Shown as the common header in &ldquo;When &amp; Where&rdquo; and
+                used for the countdown, calendar button, and Google Maps link.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Event Title (Spanish) *
-                </label>
-                <Input
-                  {...register(`events.${index}.title`)}
-                  placeholder="e.g., Ceremony"
-                />
-                {errors.events?.[index]?.title && (
-                  <p className="text-sm text-red-500">
-                    {errors.events[index]?.title?.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Event Title (English)
-                </label>
-                <Input
-                  {...register(`events.${index}.titleEn`)}
-                  placeholder="e.g., Ceremony"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Location Name (Spanish) *
-                </label>
-                <Input
-                  {...register(`events.${index}.location`)}
-                  placeholder="e.g., St. Mary's Church"
-                />
-                {errors.events?.[index]?.location && (
-                  <p className="text-sm text-red-500">
-                    {errors.events[index]?.location?.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Location Name (English)
-                </label>
-                <Input
-                  {...register(`events.${index}.locationEn`)}
-                  placeholder="e.g., St. Mary's Church"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Controller
-                name={`events.${index}.date`}
+                name="eventDate"
                 control={control}
                 render={({ field: dateField }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">
-                      Date *
-                    </label>
+                    <label className="text-sm font-medium">Date</label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
@@ -159,62 +110,169 @@ export function EventsSection({
                       <PopoverContent className="w-auto p-0">
                         <Calendar
                           mode="single"
-                          selected={dateField.value}
-                          onSelect={(date) =>
-                            date && dateField.onChange(date)
-                          }
+                          selected={dateField.value || undefined}
+                          onSelect={(date) => dateField.onChange(date || null)}
                           initialFocus
                         />
                       </PopoverContent>
                     </Popover>
-                    {errors.events?.[index]?.date && (
-                      <p className="text-sm text-red-500">
-                        {errors.events[index]?.date?.message}
-                      </p>
-                    )}
                   </div>
                 )}
               />
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Time *</label>
+                <label className="text-sm font-medium">
+                  Address (for Google Maps link)
+                </label>
                 <Input
-                  type="time"
-                  {...register(`events.${index}.time`)}
+                  {...register('eventAddress')}
+                  placeholder="Full address for Google Maps"
                 />
-                {errors.events?.[index]?.time && (
-                  <p className="text-sm text-red-500">
-                    {errors.events[index]?.time?.message}
-                  </p>
-                )}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Address *</label>
-              <Input
-                {...register(`events.${index}.address`)}
-                placeholder="Full address for Google Maps"
-              />
-              {errors.events?.[index]?.address && (
-                <p className="text-sm text-red-500">
-                  {errors.events[index]?.address?.message}
-                </p>
-              )}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  Venue Name (Spanish)
+                </label>
+                <Input
+                  {...register('eventLocation')}
+                  placeholder="e.g., Hacienda San José Actipan"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  Venue Name (English)
+                </label>
+                <Input
+                  {...register('eventLocationEn')}
+                  placeholder="Optional English name"
+                />
+              </div>
             </div>
           </div>
-        ))}
 
-        <Button
-          type="button"
-          onClick={addEvent}
-          variant="outline"
-          className="w-full"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Event
-        </Button>
-      </CardContent>
+          {/* Individual Event Rows */}
+          <div className="space-y-4">
+            <h4 className="font-medium">Events &amp; Schedule</h4>
+
+            {fields.map((field, index) => (
+              <div key={field.id} className="space-y-4 rounded-lg border p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="font-medium">Event {index + 1}</h5>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Move event ${index + 1} up`}
+                      disabled={index === 0}
+                      onClick={() => move(index, index - 1)}
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Move event ${index + 1} down`}
+                      disabled={index === fields.length - 1}
+                      onClick={() => move(index, index + 1)}
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Remove event ${index + 1}`}
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
+                  <label className="space-y-2 text-sm font-medium">
+                    Time *
+                    <Input
+                      type="time"
+                      {...register(`scheduleItems.${index}.time`)}
+                      required
+                    />
+                    {errors.scheduleItems?.[index]?.time && (
+                      <p className="text-sm text-red-500">
+                        {errors.scheduleItems[index]?.time?.message}
+                      </p>
+                    )}
+                  </label>
+                  <label className="space-y-2 text-sm font-medium">
+                    Title (Spanish) *
+                    <Input
+                      {...register(`scheduleItems.${index}.title`)}
+                      placeholder="e.g., Ceremonia"
+                      required
+                    />
+                    {errors.scheduleItems?.[index]?.title && (
+                      <p className="text-sm text-red-500">
+                        {errors.scheduleItems[index]?.title?.message}
+                      </p>
+                    )}
+                  </label>
+                </div>
+
+                <label className="block space-y-2 text-sm font-medium">
+                  Title (English)
+                  <Input
+                    {...register(`scheduleItems.${index}.titleEn`)}
+                    placeholder="e.g., Ceremony"
+                  />
+                </label>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="space-y-2 text-sm font-medium">
+                    Description (Spanish)
+                    <Textarea
+                      {...register(`scheduleItems.${index}.description`)}
+                      rows={2}
+                      placeholder="Optional italic description"
+                    />
+                  </label>
+                  <label className="space-y-2 text-sm font-medium">
+                    Description (English)
+                    <Textarea
+                      {...register(`scheduleItems.${index}.descriptionEn`)}
+                      rows={2}
+                      placeholder="Optional English description"
+                    />
+                  </label>
+                </div>
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() =>
+                append({
+                  time: '',
+                  title: '',
+                  titleEn: '',
+                  description: '',
+                  descriptionEn: '',
+                })
+              }
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add event
+            </Button>
+          </div>
+        </CardContent>
+      )}
     </Card>
   );
 }
