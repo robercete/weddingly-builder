@@ -74,13 +74,15 @@ export function GuestHeroSection({
             {copy.invitedToWedding}
           </p>
 
-          {/* Decorative element */}
-          <div
-            className="text-4xl sm:text-6xl mb-6"
-            style={{ color: primaryColor }}
-          >
-            ❤
-          </div>
+          <img
+            src="/images/floral-heart-wreath.svg"
+            alt=""
+            aria-hidden="true"
+            className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-6"
+            style={{
+              filter: heroImageUrl ? 'brightness(0) invert(1)' : undefined,
+            }}
+          />
 
           {/* Names */}
           <h1

@@ -82,7 +82,7 @@ export function EnvelopeInvitation({
         >
           {/* Envelope body */}
           <div
-            className="relative w-80 h-56 sm:w-96 sm:h-64 rounded-lg shadow-2xl"
+            className="relative w-full max-w-80 h-64 sm:w-96 sm:h-72 rounded-lg shadow-2xl"
             style={{
               backgroundColor: primaryColor,
             }}
@@ -101,15 +101,15 @@ export function EnvelopeInvitation({
             />
 
             {/* Letter inside */}
-            <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-4">
-              <div
-                className="text-4xl sm:text-5xl mb-4"
-                style={{ color: primaryColor }}
-              >
-                💌
-              </div>
+            <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-3 sm:p-4">
+              <img
+                src="/images/floral-heart-wreath.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-20 h-20 sm:w-24 sm:h-24 object-contain mb-2"
+              />
               <h2
-                className="text-xl sm:text-2xl font-bold text-center mb-2"
+                className="text-lg sm:text-xl leading-tight font-bold text-center mb-3"
                 style={{
                   fontFamily: headingFont,
                   color: secondaryColor,
@@ -117,11 +117,8 @@ export function EnvelopeInvitation({
               >
                 {copy.invitationHeading}
               </h2>
-              <p className="text-sm text-center text-gray-600 mb-4">
-                {copy.invitationTo}
-              </p>
               <p
-                className="text-lg sm:text-xl font-semibold text-center"
+                className="text-base sm:text-xl font-semibold text-center"
                 style={{
                   fontFamily: headingFont,
                   color: primaryColor,
@@ -131,20 +128,6 @@ export function EnvelopeInvitation({
               </p>
             </div>
 
-            {/* Seal/Stamp decoration */}
-            <motion.div
-              className="absolute -bottom-4 -right-4 w-16 h-16 rounded-full flex items-center justify-center shadow-lg"
-              style={{
-                backgroundColor: secondaryColor,
-              }}
-              animate={{
-                scale: isHovered ? 1.1 : 1,
-                rotate: isHovered ? 10 : 0,
-              }}
-              transition={{ duration: 0.3 }}
-            >
-              <span className="text-2xl">💍</span>
-            </motion.div>
           </div>
         </motion.div>
 

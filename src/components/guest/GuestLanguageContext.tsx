@@ -14,8 +14,7 @@ export const guestCopy = {
     incorrectPassword: 'Incorrect password',
     passwordVerificationFailed: 'Failed to verify password',
     dear: 'Dear',
-    invitationHeading: "You're Invited!",
-    invitationTo: 'To the wedding of',
+    invitationHeading: "You're invited to our wedding!",
     openInvitation: 'Open Invitation',
     openHint: 'Click to view the wedding details',
     invitedToWedding: 'You are cordially invited to the wedding of',
@@ -64,7 +63,7 @@ export const guestCopy = {
     mute: 'Mute',
     unmute: 'Unmute',
     closePlayer: 'Close player',
-    footerCredit: 'Created with ❤️ by',
+    footerCredit: 'Created with care by',
   },
   es: {
     language: 'Idioma de la invitación',
@@ -76,8 +75,7 @@ export const guestCopy = {
     incorrectPassword: 'Contraseña incorrecta',
     passwordVerificationFailed: 'No se pudo verificar la contraseña',
     dear: 'Querido/a',
-    invitationHeading: '¡Estás invitado/a!',
-    invitationTo: 'A la boda de',
+    invitationHeading: '¡Te invitamos a nuestra boda!',
     openInvitation: 'Abrir invitación',
     openHint: 'Pulsa para ver los detalles de la boda',
     invitedToWedding: 'Te invitamos cordialmente a la boda de',
@@ -126,7 +124,7 @@ export const guestCopy = {
     mute: 'Silenciar',
     unmute: 'Activar sonido',
     closePlayer: 'Cerrar reproductor',
-    footerCredit: 'Creado con ❤️ por',
+    footerCredit: 'Creado con cariño por',
   },
 } as const;
 
