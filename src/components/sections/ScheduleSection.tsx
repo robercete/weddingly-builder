@@ -34,9 +34,11 @@ export function ScheduleSection({
       <CardHeader>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <CardTitle>Wedding Program</CardTitle>
+            <CardTitle>Program (When & Where)</CardTitle>
             <CardDescription>
-              Add the schedule rows guests will see on the invitation.
+              These rows appear below the shared wedding date and venue. Each
+              row shows its title on the left and its time and description in
+              italics on the right.
             </CardDescription>
           </div>
           <label className="flex shrink-0 cursor-pointer items-center gap-2">
@@ -51,17 +53,6 @@ export function ScheduleSection({
       </CardHeader>
       {enabled && (
         <CardContent className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium">
-              Program title (Spanish)
-              <Input {...register('scheduleTitle')} required />
-            </label>
-            <label className="space-y-2 text-sm font-medium">
-              Program title (English)
-              <Input {...register('scheduleTitleEn')} />
-            </label>
-          </div>
-
           {fields.map((field, index) => (
             <div key={field.id} className="space-y-4 rounded-lg border p-4">
               <div className="flex items-center justify-between gap-2">

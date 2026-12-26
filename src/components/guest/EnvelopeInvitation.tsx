@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 interface EnvelopeInvitationProps {
   guestName?: string;
@@ -12,8 +13,8 @@ interface EnvelopeInvitationProps {
 
 export function EnvelopeInvitation({
   guestName,
-  primaryColor = '#e4b6c6',
-  secondaryColor = '#d4a5a5',
+  primaryColor = PLUM,
+  secondaryColor = BEIGE,
   headingFont = 'Playfair Display',
   onOpen,
 }: EnvelopeInvitationProps) {
@@ -21,7 +22,12 @@ export function EnvelopeInvitation({
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-linear-to-br from-gray-50 via-white to-gray-100 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+      style={{
+        backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, #fffaf0 60%, ${PLUM}20 100%)`,
+      }}
+    >
       {/* Background decorative elements */}
       <motion.div
         className="absolute inset-0 opacity-10"
@@ -58,7 +64,7 @@ export function EnvelopeInvitation({
               className="text-2xl sm:text-3xl font-light"
               style={{
                 fontFamily: headingFont,
-                color: secondaryColor,
+                color: PLUM,
               }}
             >
               {copy.dear} {guestName},
@@ -98,20 +104,24 @@ export function EnvelopeInvitation({
 
             {/* Letter inside */}
             <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-3 sm:p-4">
-              <img
-                src="/images/cris-roberto-rings.png"
-                alt={copy.coupleLogoAlt}
-                className="mb-2 w-full max-w-52 object-contain sm:max-w-56"
-              />
-              <h2
-                className="text-lg sm:text-xl leading-tight font-bold text-center mb-3"
-                style={{
-                  fontFamily: headingFont,
-                  color: secondaryColor,
-                }}
+              <div
+                className="flex w-full flex-col items-center rounded-md border-2 border-[#7c035c] px-3 py-4 sm:px-5"
               >
-                {copy.invitationHeading}
-              </h2>
+                <img
+                  src="/images/cris-roberto-rings.png"
+                  alt={copy.coupleLogoAlt}
+                  className="mb-2 w-full max-w-52 object-contain sm:max-w-56"
+                />
+                <h2
+                  className="text-lg sm:text-xl leading-tight font-bold text-center"
+                  style={{
+                    fontFamily: headingFont,
+                    color: PLUM,
+                  }}
+                >
+                  {copy.invitationHeading}
+                </h2>
+              </div>
             </div>
 
           </div>
@@ -127,7 +137,7 @@ export function EnvelopeInvitation({
           onClick={onOpen}
           className="mt-12 px-8 py-3 rounded-full text-white font-medium shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
           style={{
-            backgroundColor: secondaryColor,
+            backgroundColor: PLUM,
             fontFamily: headingFont,
           }}
         >
@@ -139,7 +149,8 @@ export function EnvelopeInvitation({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 1.5 }}
-          className="mt-4 text-sm text-gray-500 text-center"
+          className="mt-4 text-sm text-center"
+          style={{ color: PLUM }}
         >
           {copy.openHint}
         </motion.p>

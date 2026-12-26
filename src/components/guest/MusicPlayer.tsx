@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { useGuestLanguage } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 interface MusicPlayerProps {
   musicUrl: string;
@@ -145,10 +146,8 @@ export function MusicPlayer({
                     onClick={togglePlay}
                     className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
                     style={{
-                      backgroundColor: isPlaying
-                        ? `${primaryColor}20`
-                        : '#f3f4f6',
-                      color: isPlaying ? primaryColor : '#6b7280',
+                      backgroundColor: isPlaying ? `${primaryColor}20` : BEIGE,
+                      color: PLUM,
                     }}
                     aria-label={isPlaying ? copy.pause : copy.play}
                   >
@@ -169,10 +168,8 @@ export function MusicPlayer({
                     onClick={toggleMute}
                     className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
                     style={{
-                      backgroundColor: !isMuted
-                        ? `${primaryColor}20`
-                        : '#f3f4f6',
-                      color: !isMuted ? primaryColor : '#6b7280',
+                      backgroundColor: !isMuted ? `${primaryColor}20` : BEIGE,
+                      color: PLUM,
                     }}
                     aria-label={isMuted ? copy.unmute : copy.mute}
                   >
@@ -188,10 +185,11 @@ export function MusicPlayer({
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setShowPlayer(false)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 hover:bg-gray-200 transition-colors"
+                    className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                    style={{ backgroundColor: BEIGE, color: PLUM }}
                     aria-label={copy.closePlayer}
                   >
-                    <span className="text-gray-500 text-lg leading-none">
+                    <span className="text-lg leading-none">
                       ×
                     </span>
                   </motion.button>

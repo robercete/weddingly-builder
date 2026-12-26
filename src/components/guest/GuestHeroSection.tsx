@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
 import { AddToCalendarButton } from './AddToCalendarButton';
 import { getTimeInTimeZone } from '../../lib/date-time';
+import { PLUM } from './theme';
 
 interface Countdown {
   days: number;
@@ -33,7 +34,7 @@ export function GuestHeroSection({
   calendarDescription,
   calendarUid,
   heroImageUrl,
-  primaryColor = '#e4b6c6',
+  primaryColor = PLUM,
   headingFont = 'Playfair Display',
   guestName,
 }: HeroSectionProps) {
@@ -92,7 +93,7 @@ export function GuestHeroSection({
       style={{
         backgroundImage: heroImageUrl
           ? `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url(${heroImageUrl})`
-          : `linear-gradient(135deg, ${primaryColor} 0%, #ffffff 100%)`,
+          : `linear-gradient(135deg, #f0e4c1 0%, #ead5e4 100%)`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -107,7 +108,7 @@ export function GuestHeroSection({
                 textShadow: heroImageUrl
                   ? '1px 1px 2px rgba(0,0,0,0.5)'
                   : 'none',
-                color: heroImageUrl ? '#ffffff' : '#666',
+                color: heroImageUrl ? '#ffffff' : PLUM,
                 fontFamily: headingFont,
               }}
             >
@@ -122,7 +123,7 @@ export function GuestHeroSection({
               textShadow: heroImageUrl
                 ? '1px 1px 2px rgba(0,0,0,0.5)'
                 : 'none',
-              color: heroImageUrl ? '#ffffff' : '#666',
+              color: heroImageUrl ? '#ffffff' : PLUM,
             }}
           >
             {copy.invitedToWedding}
@@ -145,7 +146,7 @@ export function GuestHeroSection({
                 textShadow: heroImageUrl
                   ? '1px 1px 2px rgba(0,0,0,0.5)'
                   : 'none',
-                color: heroImageUrl ? '#ffffff' : '#666',
+                color: heroImageUrl ? '#ffffff' : PLUM,
               }}
             >
               {formatDate(weddingDate)}
@@ -173,7 +174,7 @@ export function GuestHeroSection({
                         textShadow: heroImageUrl
                           ? '1px 1px 2px rgba(0,0,0,0.5)'
                           : 'none',
-                        color: heroImageUrl ? '#ffffff' : '#333',
+                        color: heroImageUrl ? '#ffffff' : PLUM,
                       }}
                     >
                       {value}
@@ -184,7 +185,7 @@ export function GuestHeroSection({
                         textShadow: heroImageUrl
                           ? '1px 1px 2px rgba(0,0,0,0.5)'
                           : 'none',
-                        color: heroImageUrl ? '#ffffff' : '#666',
+                        color: heroImageUrl ? '#ffffff' : PLUM,
                       }}
                     >
                       {label}
@@ -199,8 +200,8 @@ export function GuestHeroSection({
                 location={calendarLocation}
                 description={calendarDescription}
                 uid={calendarUid}
-                textColor={heroImageUrl ? '#ffffff' : '#555'}
-                borderColor={heroImageUrl ? '#ffffff99' : `${primaryColor}99`}
+                textColor={PLUM}
+                borderColor={PLUM}
               />
             </>
           )}
@@ -216,7 +217,7 @@ export function GuestHeroSection({
               viewBox="0 0 24 24"
               stroke="currentColor"
               style={{
-                color: heroImageUrl ? '#ffffff' : primaryColor,
+                color: primaryColor,
               }}
             >
               <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>

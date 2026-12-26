@@ -141,7 +141,7 @@ export function AddToCalendarButton({
           toast.error(copy.calendarDownloadError);
         }
       }}
-      className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border bg-white/40 px-4 py-2 text-sm transition-colors hover:bg-white/70"
+      className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border bg-[#f0e4c1]/90 px-4 py-2 text-sm transition-colors hover:bg-[#f0e4c1]"
       style={{ color: textColor, borderColor }}
     >
       <CalendarPlus aria-hidden="true" className="h-4 w-4" />

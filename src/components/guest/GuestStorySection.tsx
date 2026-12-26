@@ -1,4 +1,5 @@
 import { useGuestLanguage } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 interface StorySectionProps {
   storyTitle?: string;
@@ -15,7 +16,7 @@ export function GuestStorySection({
   storyText,
   storyImage1Url,
   storyImage2Url,
-  primaryColor = '#e4b6c6',
+  primaryColor = BEIGE,
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: StorySectionProps) {
@@ -36,7 +37,7 @@ export function GuestStorySection({
           className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
           style={{
             fontFamily: headingFont,
-            color: '#333',
+            color: PLUM,
           }}
         >
           {title}

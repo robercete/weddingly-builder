@@ -8,6 +8,7 @@ import {
   guestCopy,
   useGuestLanguage,
 } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 interface RSVPFormProps {
   siteSlug: string;
@@ -32,8 +33,8 @@ interface GuestInvitation {
 
 export function RSVPForm({
   siteSlug,
-  primaryColor = '#e4b6c6',
-  accentColor = '#9b7e7e',
+  primaryColor = PLUM,
+  accentColor = PLUM,
   guestName,
 }: RSVPFormProps) {
   const { language, copy } = useGuestLanguage();
@@ -129,7 +130,7 @@ export function RSVPForm({
     return (
       <div
         className="text-center py-12 px-4"
-        style={{ backgroundColor: `${primaryColor}10`, borderRadius: '12px' }}
+        style={{ backgroundColor: BEIGE, borderRadius: '12px' }}
       >
         <div className="max-w-md mx-auto">
           <div className="text-6xl mb-4" style={{ color: accentColor }}>
@@ -146,7 +147,11 @@ export function RSVPForm({
 
   if (guest) {
     return (
-      <form onSubmit={submitResponse} className="space-y-6">
+      <form
+        onSubmit={submitResponse}
+        className="space-y-6"
+        style={{ color: PLUM }}
+      >
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold" style={{ color: accentColor }}>
@@ -163,6 +168,7 @@ export function RSVPForm({
               setGuest(null);
               setLookupError('');
             }}
+            style={{ color: PLUM }}
           >
             {copy.searchAgain}
           </Button>
@@ -243,7 +249,11 @@ export function RSVPForm({
   }
 
   return (
-    <form onSubmit={lookupGuest} className="space-y-6">
+    <form
+      onSubmit={lookupGuest}
+      className="space-y-6"
+      style={{ color: PLUM }}
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           {copy.firstName} <span className="text-red-500">*</span>

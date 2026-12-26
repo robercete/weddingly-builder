@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { useGuestLanguage } from './GuestLanguageContext';
+import { PLUM } from './theme';
 
 interface PasswordPromptProps {
   onSubmit: (password: string) => void;
@@ -13,7 +14,7 @@ interface PasswordPromptProps {
 export function PasswordPrompt({
   onSubmit,
   error,
-  primaryColor = '#e4b6c6',
+  primaryColor = PLUM,
   headingFont = 'Playfair Display',
 }: PasswordPromptProps) {
   const { copy } = useGuestLanguage();

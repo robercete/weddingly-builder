@@ -6,7 +6,6 @@ import { PasswordPrompt } from './PasswordPrompt';
 import { EnvelopeInvitation } from './EnvelopeInvitation';
 import { GuestHeroSection } from './GuestHeroSection';
 import { GuestEventsSection } from './GuestEventsSection';
-import { GuestScheduleSection } from './GuestScheduleSection';
 import { GuestStorySection } from './GuestStorySection';
 import { GuestGallerySection } from './GuestGallerySection';
 import { GuestRegistrySection } from './GuestRegistrySection';
@@ -22,6 +21,7 @@ import {
   guestCopy,
   type GuestLanguage,
 } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 function LanguageSelector({
   language,
@@ -42,10 +42,12 @@ function LanguageSelector({
           aria-pressed={language === option}
           onClick={() => onChange(option)}
           className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-            language === option
-              ? 'bg-gray-900 text-white'
-              : 'text-gray-700 hover:bg-gray-100'
+            language === option ? 'text-white' : 'hover:bg-white/70'
           }`}
+          style={{
+            backgroundColor: language === option ? PLUM : 'transparent',
+            color: language === option ? '#ffffff' : PLUM,
+          }}
         >
           {option === 'es' ? 'Español' : 'English'}
         </button>
@@ -301,7 +303,7 @@ export default function GuestPage({
         <PasswordPrompt
           onSubmit={handlePasswordSubmit}
           error={passwordError || undefined}
-          primaryColor={weddingSite?.primaryColor}
+          primaryColor={PLUM}
           headingFont={weddingSite?.headingFont}
         />
       </GuestLanguageProvider>
@@ -373,13 +375,6 @@ export default function GuestPage({
       .toLocaleLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
-  const welcomeSection = visibleGuideSections.find((section) =>
-    [section.title, section.titleEn || ''].some((title) =>
-      ['carta de bienvenida', 'welcome letter'].includes(
-        normalizeTitle(title),
-      ),
-    ),
-  );
   const weddingDetailsSection = visibleGuideSections.find((section) =>
     [section.title, section.titleEn || ''].some((title) =>
       ['todo sobre la boda', 'wedding details'].includes(
@@ -387,11 +382,8 @@ export default function GuestPage({
       ),
     ),
   );
-  const homeGuideSections = [welcomeSection, weddingDetailsSection].filter(
-    (section): section is NonNullable<typeof section> => Boolean(section),
-  );
   const homeGuideSectionIds = new Set(
-    homeGuideSections.map((section) => section.id),
+    weddingDetailsSection ? [weddingDetailsSection.id] : [],
   );
   const travelGuideSections = visibleGuideSections.filter(
     (section) => !homeGuideSectionIds.has(section.id),
@@ -428,7 +420,8 @@ export default function GuestPage({
         <main
           className="min-h-screen px-4 py-20"
           style={{
-            backgroundColor: '#F6F2E8',
+            backgroundColor: BEIGE,
+            backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 62%, ${PLUM}20 100%)`,
             fontFamily: displayedSite.bodyFont,
           }}
         >
@@ -436,7 +429,7 @@ export default function GuestPage({
             <a
               href={invitationHref}
               className="font-medium underline underline-offset-4"
-              style={{ color: '#1C5D79' }}
+              style={{ color: PLUM }}
             >
               ← {copy.backToInvitation}
             </a>
@@ -447,7 +440,7 @@ export default function GuestPage({
                 disabled={isGeneratingPdf}
                 aria-busy={isGeneratingPdf}
                 className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-                style={{ backgroundColor: '#1C5D79' }}
+                style={{ backgroundColor: PLUM }}
               >
                 <Download aria-hidden="true" className="h-4 w-4" />
                 {isGeneratingPdf
@@ -458,7 +451,7 @@ export default function GuestPage({
           </div>
           {hasGuideContent && travelGuideSections.length > 0 ? (
             <GuestTravelGuideSection
-              title={displayedSite.guideTitle}
+              title={copy.forTravelers}
               sections={travelGuideSections}
               headingFont={displayedSite.headingFont}
               bodyFont={displayedSite.bodyFont}
@@ -485,7 +478,7 @@ export default function GuestPage({
           musicUrl={displayedSite.musicUrl}
           musicTitle={displayedSite.musicTitle}
           musicArtist={displayedSite.musicArtist}
-          primaryColor={displayedSite.primaryColor}
+          primaryColor={PLUM}
           onUserInteraction={handleEnvelopeOpen}
         />
       )}
@@ -500,8 +493,8 @@ export default function GuestPage({
           >
             <EnvelopeInvitation
               guestName={guestName || undefined}
-              primaryColor={displayedSite.primaryColor}
-              secondaryColor={displayedSite.secondaryColor}
+              primaryColor={PLUM}
+              secondaryColor={BEIGE}
               headingFont={displayedSite.headingFont}
               onOpen={handleEnvelopeOpen}
             />
@@ -518,13 +511,15 @@ export default function GuestPage({
           className="relative"
           style={{
             fontFamily: displayedSite.bodyFont,
+            backgroundColor: BEIGE,
+            backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 48%, ${PLUM}20 100%)`,
           }}
         >
           {/* Floating Decorations */}
           <FloatingDecorations
-            primaryColor={displayedSite.primaryColor}
-            secondaryColor={displayedSite.secondaryColor}
-            accentColor={displayedSite.accentColor}
+            primaryColor={PLUM}
+            secondaryColor={PLUM}
+            accentColor={PLUM}
           />
 
           {/* Content with higher z-index */}
@@ -549,180 +544,184 @@ export default function GuestPage({
                   calendarDescription={copy.weddingCalendarDescription}
                   calendarUid={displayedSite.slug}
                   heroImageUrl={displayedSite.heroImageUrl}
-                  primaryColor={displayedSite.primaryColor}
+                  primaryColor={PLUM}
                   headingFont={displayedSite.headingFont}
                   guestName={guestName || undefined}
                 />
               </ScrollAnimationWrapper>
             )}
-            {/* Divider */}
-            {displayedSite.heroEnabled &&
-              displayedSite.events &&
-              displayedSite.events.length > 0 && (
-                <SectionDivider
-                  primaryColor={displayedSite.primaryColor}
-                  accentColor={displayedSite.accentColor}
-                />
-              )}
-            {/* Events Section */}
-            {displayedSite.events && displayedSite.events.length > 0 && (
-              <ScrollAnimationWrapper>
-                <GuestEventsSection
-                  events={displayedSite.events}
-                  primaryColor={displayedSite.primaryColor}
-                  secondaryColor={displayedSite.secondaryColor}
-                  headingFont={displayedSite.headingFont}
-                  bodyFont={displayedSite.bodyFont}
-                />
-              </ScrollAnimationWrapper>
-            )}
-            {displayedSite.scheduleEnabled &&
-              (displayedSite.scheduleItems?.length ?? 0) > 0 && (
+            {/* Story */}
+            {displayedSite.storyEnabled && (
+              <>
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
                 <ScrollAnimationWrapper>
-                  <GuestScheduleSection
-                    title={displayedSite.scheduleTitle || 'Programa'}
-                    items={displayedSite.scheduleItems || []}
-                    primaryColor={displayedSite.primaryColor}
-                    secondaryColor={displayedSite.secondaryColor}
+                  <GuestStorySection
+                    storyTitle={displayedSite.storyTitle}
+                    storyText={displayedSite.storyText}
+                    storyImage1Url={displayedSite.storyImage1Url}
+                    storyImage2Url={displayedSite.storyImage2Url}
+                    primaryColor={BEIGE}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
                   />
                 </ScrollAnimationWrapper>
-              )}
-            {hasGuideContent && homeGuideSections.length > 0 && (
+              </>
+            )}
+
+            {/* When & Where */}
+            {(displayedSite.events.length > 0 ||
+              (displayedSite.scheduleItems?.length ?? 0) > 0 ||
+              displayedSite.weddingDate) && (
               <>
-                <SectionDivider
-                  primaryColor={displayedSite.primaryColor}
-                  accentColor={displayedSite.accentColor}
-                />
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <ScrollAnimationWrapper>
+                  <GuestEventsSection
+                    events={displayedSite.events}
+                    scheduleItems={
+                      displayedSite.scheduleEnabled
+                        ? displayedSite.scheduleItems || []
+                        : []
+                    }
+                    date={ceremonyEvent?.date ?? displayedSite.weddingDate}
+                    location={
+                      ceremonyEvent?.location ??
+                      displayedSite.events[0]?.location
+                    }
+                    address={
+                      ceremonyEvent?.address ??
+                      displayedSite.events[0]?.address
+                    }
+                    primaryColor={PLUM}
+                    secondaryColor={PLUM}
+                    headingFont={displayedSite.headingFont}
+                    bodyFont={displayedSite.bodyFont}
+                  />
+                </ScrollAnimationWrapper>
+              </>
+            )}
+
+            {/* Wedding details */}
+            {hasGuideContent && weddingDetailsSection && (
+              <>
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
                 <ScrollAnimationWrapper>
                   <GuestTravelGuideSection
-                    title={displayedSite.guideTitle}
-                    sections={homeGuideSections}
+                    title={weddingDetailsSection.title}
+                    sections={[weddingDetailsSection]}
                     headingFont={displayedSite.headingFont}
                     bodyFont={displayedSite.bodyFont}
                     collapsible={false}
                   />
                 </ScrollAnimationWrapper>
-                {travelGuideSections.length > 0 && (
-                  <div
-                    className="px-4 pb-12 text-center"
-                    style={{ backgroundColor: '#F6F2E8' }}
-                  >
+              </>
+            )}
+
+            {/* Travel guide */}
+            {hasGuideContent && travelGuideSections.length > 0 && (
+              <>
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <section
+                  className="px-4 py-14 text-center"
+                  style={{
+                    backgroundColor: BEIGE,
+                    backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 55%, ${PLUM}20 100%)`,
+                  }}
+                >
+                  <div className="mx-auto max-w-4xl">
+                    <h2
+                      className="mb-6 text-3xl font-bold sm:text-4xl"
+                      style={{
+                        color: PLUM,
+                        fontFamily: displayedSite.headingFont,
+                      }}
+                    >
+                      {copy.forTravelers}
+                    </h2>
                     <a
                       href={travelGuideHref}
                       className="inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                      style={{ backgroundColor: '#1C5D79' }}
+                      style={{ backgroundColor: PLUM }}
                     >
                       {copy.travelGuideLink}
                     </a>
                   </div>
-                )}
+                </section>
               </>
             )}
-            {/* Divider */}
-            {displayedSite.storyEnabled && (
-              <SectionDivider
-                primaryColor={displayedSite.primaryColor}
-                accentColor={displayedSite.accentColor}
-              />
-            )}
-            {/* Story Section */}
-            {displayedSite.storyEnabled && (
-              <ScrollAnimationWrapper>
-                <GuestStorySection
-                  storyTitle={displayedSite.storyTitle}
-                  storyText={displayedSite.storyText}
-                  storyImage1Url={displayedSite.storyImage1Url}
-                  storyImage2Url={displayedSite.storyImage2Url}
-                  primaryColor={displayedSite.primaryColor}
-                  headingFont={displayedSite.headingFont}
-                  bodyFont={displayedSite.bodyFont}
-                />
-              </ScrollAnimationWrapper>
-            )}
-            {/* Divider */}
-            {displayedSite.galleryEnabled && (
-              <SectionDivider
-                primaryColor={displayedSite.primaryColor}
-                accentColor={displayedSite.accentColor}
-              />
-            )}
-            {/* Gallery Section */}
-            {displayedSite.galleryEnabled && (
-              <ScrollAnimationWrapper>
-                <GuestGallerySection
-                  galleryTitle={displayedSite.galleryTitle}
-                  galleryImages={displayedSite.galleryImages}
-                  primaryColor={displayedSite.primaryColor}
-                  headingFont={displayedSite.headingFont}
-                />
-              </ScrollAnimationWrapper>
-            )}
-            {/* Divider */}
+
+            {/* Gifts */}
             {displayedSite.registryEnabled && (
-              <SectionDivider
-                primaryColor={displayedSite.primaryColor}
-                accentColor={displayedSite.accentColor}
-              />
-            )}{' '}
-            {/* Registry Section */}
-            {displayedSite.registryEnabled && (
-              <ScrollAnimationWrapper>
-                <GuestRegistrySection
-                  registryTitle={displayedSite.registryTitle}
-                  registryText={displayedSite.registryText}
-                  primaryColor={displayedSite.primaryColor}
-                  headingFont={displayedSite.headingFont}
-                  bodyFont={displayedSite.bodyFont}
-                />
-              </ScrollAnimationWrapper>
+              <>
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <ScrollAnimationWrapper>
+                  <GuestRegistrySection
+                    registryTitle={displayedSite.registryTitle}
+                    registryText={displayedSite.registryText}
+                    headingFont={displayedSite.headingFont}
+                    bodyFont={displayedSite.bodyFont}
+                  />
+                </ScrollAnimationWrapper>
+              </>
             )}
-            {/* RSVP Section */}
+
+            {/* Optional gallery */}
+            {displayedSite.galleryEnabled && (
+              <>
+                <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
+                <ScrollAnimationWrapper>
+                  <GuestGallerySection
+                    galleryTitle={displayedSite.galleryTitle}
+                    galleryImages={displayedSite.galleryImages}
+                    headingFont={displayedSite.headingFont}
+                  />
+                </ScrollAnimationWrapper>
+              </>
+            )}
+
+            {/* RSVP */}
+            <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
             <ScrollAnimationWrapper>
               <section
-                className="relative py-16 px-4 sm:py-16 overflow-hidden"
-                style={{
-                  backgroundColor: `${displayedSite.accentColor}15`,
-                }}
+                className="relative overflow-hidden px-4 py-16 sm:py-16"
+                style={{ backgroundColor: 'transparent' }}
               >
-                {/* Corner Decorations */}
                 <CornerDecorations
-                  primaryColor={displayedSite.primaryColor}
-                  secondaryColor={displayedSite.secondaryColor}
+                  primaryColor={PLUM}
+                  secondaryColor={PLUM}
                 />
 
-                <div className="max-w-2xl mx-auto relative z-10">
+                <div className="relative z-10 mx-auto max-w-2xl">
                   <h2
-                    className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-8 sm:mb-12"
+                    className="mb-8 text-center text-3xl font-bold sm:mb-12 sm:text-4xl md:text-5xl"
                     style={{
                       fontFamily: displayedSite.headingFont,
-                      color: '#333',
+                      color: PLUM,
                     }}
                   >
                     {copy.rsvp}
                   </h2>
 
-                  <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8 relative overflow-hidden">
-                    {/* Subtle decoration inside form */}
+                  <div
+                    className="relative overflow-hidden rounded-lg border p-6 shadow-lg sm:p-8"
+                    style={{
+                      backgroundColor: `${BEIGE}ee`,
+                      borderColor: `${PLUM}30`,
+                    }}
+                  >
                     <div
-                      className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-5 blur-2xl"
-                      style={{
-                        backgroundColor: displayedSite.primaryColor,
-                      }}
+                      className="absolute right-0 top-0 h-32 w-32 rounded-full opacity-10 blur-2xl"
+                      style={{ backgroundColor: PLUM }}
                     />
                     <div
-                      className="absolute bottom-0 left-0 w-32 h-32 rounded-full opacity-5 blur-2xl"
-                      style={{
-                        backgroundColor: displayedSite.accentColor,
-                      }}
+                      className="absolute bottom-0 left-0 h-32 w-32 rounded-full opacity-10 blur-2xl"
+                      style={{ backgroundColor: PLUM }}
                     />
 
                     <div className="relative z-10">
                       <RSVPForm
                         siteSlug={displayedSite.slug}
-                        primaryColor={displayedSite.primaryColor}
-                        accentColor={displayedSite.accentColor}
+                        primaryColor={PLUM}
+                        accentColor={PLUM}
                         guestName={guestName || undefined}
                       />
                     </div>
@@ -733,14 +732,14 @@ export default function GuestPage({
             {/* Footer */}
             <ScrollAnimationWrapper>
               <footer
-                className="py-8 text-center text-sm text-gray-600"
-                style={{
-                  backgroundColor: `${displayedSite.primaryColor}08`,
-                }}
+                className="py-8 text-center text-sm text-gray-700"
+                style={{ backgroundColor: 'transparent' }}
               >
                 <p>
                   {copy.footerCredit}{' '}
-                  <span className="font-semibold">The Evermore</span>
+                  <span className="font-semibold" style={{ color: PLUM }}>
+                    The Evermore
+                  </span>
                 </p>
               </footer>
             </ScrollAnimationWrapper>

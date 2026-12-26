@@ -1,9 +1,9 @@
 import { useGuestLanguage } from './GuestLanguageContext';
+import { PLUM } from './theme';
 
 interface RegistrySectionProps {
   registryTitle?: string;
   registryText?: string;
-  primaryColor?: string;
   headingFont?: string;
   bodyFont?: string;
 }
@@ -11,7 +11,6 @@ interface RegistrySectionProps {
 export function GuestRegistrySection({
   registryTitle = 'Gift Registry',
   registryText,
-  primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
   bodyFont = 'Lato',
 }: RegistrySectionProps) {
@@ -27,7 +26,7 @@ export function GuestRegistrySection({
       className="py-16 px-4 sm:py-16"
       style={{
         fontFamily: bodyFont,
-        backgroundColor: `${primaryColor}08`,
+        backgroundColor: 'transparent',
       }}
     >
       <div className="mx-auto max-w-3xl">
@@ -35,7 +34,7 @@ export function GuestRegistrySection({
           className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
           style={{
             fontFamily: headingFont,
-            color: '#333',
+            color: PLUM,
           }}
         >
           {title}

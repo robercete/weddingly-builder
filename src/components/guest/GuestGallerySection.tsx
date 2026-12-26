@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
+import { BEIGE, PLUM } from './theme';
 
 interface GallerySectionProps {
   galleryTitle?: string;
   galleryImages?: string[];
-  primaryColor?: string;
   headingFont?: string;
 }
 
 export function GuestGallerySection({
   galleryTitle = 'Our Gallery',
   galleryImages = [],
-  primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
 }: GallerySectionProps) {
   const { language, copy } = useGuestLanguage();
@@ -48,14 +47,14 @@ export function GuestGallerySection({
     <>
       <section
         className="py-16 px-4 sm:py-16"
-        style={{ backgroundColor: `${primaryColor}08` }}
+        style={{ backgroundColor: 'transparent' }}
       >
         <div className="max-w-6xl mx-auto">
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16"
             style={{
               fontFamily: headingFont,
-              color: '#333',
+              color: PLUM,
             }}
           >
             {title}
@@ -74,6 +73,7 @@ export function GuestGallerySection({
                   index,
                   galleryImages.length,
                 )}`}
+                style={{ border: `4px solid ${BEIGE}` }}
               >
                 <img
                   src={image}
