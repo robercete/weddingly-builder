@@ -1,5 +1,4 @@
 import { MapPin, Calendar, Clock } from 'lucide-react';
-import { AspectRatio } from '../ui/aspect-ratio';
 import { useGuestLanguage } from './GuestLanguageContext';
 
 interface Event {
@@ -116,26 +115,18 @@ export function GuestEventsSection({
                       style={{ color: primaryColor }}
                     />
                     <div className="flex-1">
-                      <p className="font-medium text-gray-900 mb-1">
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address || event.location)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-gray-900 underline-offset-4 hover:underline"
+                      >
                         {event.location}
-                      </p>
+                      </a>
                     </div>
                   </div>
                 </div>
               </div>
-
-              {/* Embedded Map */}
-              <AspectRatio ratio={16 / 9}>
-                <iframe
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(event.address)}&output=embed`}
-                  className="w-full h-full"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={`Map for ${event.title}`}
-                />
-              </AspectRatio>
             </div>
           ))}
         </div>
