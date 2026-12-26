@@ -68,8 +68,7 @@ export function GuestTravelGuideSection({
     <section
       className="px-4 py-16 sm:py-20"
       style={{
-        backgroundColor: guideColors.beige,
-        backgroundImage: `linear-gradient(135deg, ${guideColors.beige} 0%, ${guideColors.beige} 55%, ${guideColors.plum}20 100%)`,
+        backgroundColor: 'transparent',
         fontFamily: bodyFont,
       }}
     >

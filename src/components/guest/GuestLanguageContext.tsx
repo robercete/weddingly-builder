@@ -101,7 +101,7 @@ export const guestCopy = {
     incorrectPassword: 'Contraseña incorrecta',
     passwordVerificationFailed: 'No se pudo verificar la contraseña',
     dear: 'Querido/a',
-    invitationHeading: '¡Te invitamos con mucho cariño a nuestra boda!',
+    invitationHeading: 'Te invitamos con mucho cariño a nuestra boda',
     coupleLogoAlt: 'Alianzas entrelazadas con los nombres de Cris y Roberto',
     openInvitation: 'Abrir invitación',
     openHint: 'Pulsa para ver los detalles de la boda',

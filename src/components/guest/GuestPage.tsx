@@ -418,49 +418,56 @@ export default function GuestPage({
           onChange={handleLanguageChange}
         />
         <main
-          className="min-h-screen px-4 py-20"
+          className="relative min-h-screen px-4 py-20"
           style={{
             backgroundColor: BEIGE,
             backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 62%, ${PLUM}20 100%)`,
             fontFamily: displayedSite.bodyFont,
           }}
         >
-          <div className="mx-auto mb-6 flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <a
-              href={invitationHref}
-              className="font-medium underline underline-offset-4"
-              style={{ color: PLUM }}
-            >
-              ← {copy.backToInvitation}
-            </a>
-            {hasGuideContent && travelGuideSections.length > 0 && (
-              <button
-                type="button"
-                onClick={handleGuidePdfDownload}
-                disabled={isGeneratingPdf}
-                aria-busy={isGeneratingPdf}
-                className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-                style={{ backgroundColor: PLUM }}
+          <FloatingDecorations
+            primaryColor={PLUM}
+            secondaryColor={PLUM}
+            accentColor={PLUM}
+          />
+          <div className="relative z-10">
+            <div className="mx-auto mb-6 flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <a
+                href={invitationHref}
+                className="font-medium underline underline-offset-4"
+                style={{ color: PLUM }}
               >
-                <Download aria-hidden="true" className="h-4 w-4" />
-                {isGeneratingPdf
-                  ? copy.generatingGuidePdf
-                  : copy.downloadGuidePdf}
-              </button>
+                ← {copy.backToInvitation}
+              </a>
+              {hasGuideContent && travelGuideSections.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleGuidePdfDownload}
+                  disabled={isGeneratingPdf}
+                  aria-busy={isGeneratingPdf}
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                  style={{ backgroundColor: PLUM }}
+                >
+                  <Download aria-hidden="true" className="h-4 w-4" />
+                  {isGeneratingPdf
+                    ? copy.generatingGuidePdf
+                    : copy.downloadGuidePdf}
+                </button>
+              )}
+            </div>
+            {hasGuideContent && travelGuideSections.length > 0 ? (
+              <GuestTravelGuideSection
+                title={copy.forTravelers}
+                sections={travelGuideSections}
+                headingFont={displayedSite.headingFont}
+                bodyFont={displayedSite.bodyFont}
+              />
+            ) : (
+              <p className="mx-auto max-w-5xl text-center text-gray-700">
+                {copy.guideNoContent}
+              </p>
             )}
           </div>
-          {hasGuideContent && travelGuideSections.length > 0 ? (
-            <GuestTravelGuideSection
-              title={copy.forTravelers}
-              sections={travelGuideSections}
-              headingFont={displayedSite.headingFont}
-              bodyFont={displayedSite.bodyFont}
-            />
-          ) : (
-            <p className="mx-auto max-w-5xl text-center text-gray-700">
-              {copy.guideNoContent}
-            </p>
-          )}
         </main>
       </GuestLanguageProvider>
     );
@@ -622,10 +629,7 @@ export default function GuestPage({
                 <SectionDivider primaryColor={PLUM} accentColor={PLUM} />
                 <section
                   className="px-4 py-14 text-center"
-                  style={{
-                    backgroundColor: BEIGE,
-                    backgroundImage: `linear-gradient(135deg, ${BEIGE} 0%, ${BEIGE} 55%, ${PLUM}20 100%)`,
-                  }}
+                  style={{ backgroundColor: 'transparent' }}
                 >
                   <div className="mx-auto max-w-4xl">
                     <h2
