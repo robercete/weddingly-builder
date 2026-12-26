@@ -26,7 +26,10 @@ export async function downloadTravelGuidePdf(
     pdf.setFontSize(fontSize);
     pdf.setTextColor(...color);
 
-    const lines = pdf.splitTextToSize(text, pageWidth - margin * 2);
+    const normalizedText = text
+      .replace(/≈/g, language === 'es' ? 'aprox.' : 'approx.')
+      .replace(/−/g, '-');
+    const lines = pdf.splitTextToSize(normalizedText, pageWidth - margin * 2);
     const lineSpacing = fontSize * 1.4;
     for (const line of lines) {
       if (y + lineSpacing > pageHeight - margin) {
@@ -56,7 +59,7 @@ export async function downloadTravelGuidePdf(
 
     writeText(section.title, 15, 'bold', [28, 93, 121], 6);
     pdf.setDrawColor(198, 161, 91);
-    pdf.line(margin, y - 7, pageWidth - margin, y - 7);
+    pdf.line(margin, y - 14, pageWidth - margin, y - 14);
 
     if (section.content?.trim()) {
       writeText(section.content, 11, 'normal', [55, 65, 81], 18);
