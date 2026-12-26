@@ -84,6 +84,10 @@ export const guestCopy = {
     countdownHours: 'Hours',
     countdownMinutes: 'Minutes',
     countdownSeconds: 'Seconds',
+    addToCalendar: 'Add to calendar',
+    calendarDownloadError: 'Could not create the calendar event.',
+    weddingCalendarTitle: 'Our wedding',
+    weddingCalendarDescription: 'Wedding celebration',
     footerCredit: 'Created with care by',
   },
   es: {
@@ -167,6 +171,10 @@ export const guestCopy = {
     countdownHours: 'Horas',
     countdownMinutes: 'Minutos',
     countdownSeconds: 'Segundos',
+    addToCalendar: 'Añadir al calendario',
+    calendarDownloadError: 'No se pudo crear el evento de calendario.',
+    weddingCalendarTitle: 'Nuestra boda',
+    weddingCalendarDescription: 'Celebración de la boda',
     footerCredit: 'Creado con cariño por',
   },
 } as const;

@@ -8,6 +8,15 @@ export const loginSchema = z.object({
     .min(6, 'Password must be at least 6 characters'),
 });
 
+export const scheduleItemSchema = z.object({
+  id: z.string().optional(),
+  time: z.string().min(1, 'Schedule time is required'),
+  title: z.string().min(1, 'Schedule title is required'),
+  titleEn: z.string().optional(),
+  description: z.string().optional(),
+  descriptionEn: z.string().optional(),
+});
+
 // Global Styles Schema
 export const globalStylesSchema = z.object({
   primaryColor: z
@@ -149,6 +158,12 @@ export const weddingSiteSchema = z.object({
   registryText: z.string().optional(),
   registryTextEn: z.string().optional(),
 
+  // Wedding Schedule
+  scheduleEnabled: z.boolean(),
+  scheduleTitle: z.string().min(1),
+  scheduleTitleEn: z.string().optional(),
+  scheduleItems: z.array(scheduleItemSchema),
+
   // Travel Guide
   guideEnabled: z.boolean(),
   guideTitle: z.string(),
@@ -172,6 +187,7 @@ export const weddingSiteSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type EventFormData = z.infer<typeof eventSchema>;
+export type ScheduleItemFormData = z.infer<typeof scheduleItemSchema>;
 export type GuideSectionFormData = z.infer<typeof guideSectionSchema>;
 export type WeddingSiteFormData = z.infer<typeof weddingSiteSchema>;
 
@@ -187,6 +203,19 @@ export interface Event {
   address: string;
   order: number;
   siteId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ScheduleItem {
+  id: string;
+  siteId: string;
+  time: string;
+  title: string;
+  titleEn: string | null;
+  description: string | null;
+  descriptionEn: string | null;
+  order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -223,6 +252,10 @@ export interface WeddingSite {
   registryTitleEn: string | null;
   registryText: string | null;
   registryTextEn: string | null;
+  scheduleEnabled: boolean;
+  scheduleTitle: string;
+  scheduleTitleEn: string | null;
+  scheduleItems?: ScheduleItem[];
   guideEnabled: boolean;
   guideTitle: string;
   guideTitleEn: string | null;

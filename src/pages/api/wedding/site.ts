@@ -21,8 +21,17 @@ interface GuideSectionData {
   imageUrl?: string;
 }
 
+interface ScheduleItemData {
+  time: string;
+  title: string;
+  titleEn?: string;
+  description?: string;
+  descriptionEn?: string;
+}
+
 const weddingSiteIncludes = {
   events: { orderBy: { order: 'asc' as const } },
+  scheduleItems: { orderBy: { order: 'asc' as const } },
   guideSections: { orderBy: { order: 'asc' as const } },
 };
 
@@ -66,7 +75,7 @@ export const POST: APIRoute = async (context) => {
     // Check if site exists
     const existingSite = await getWeddingSiteForUser(session.userId);
 
-    const { events, guideSections, ...siteData } = data;
+    const { events, guideSections, scheduleItems, ...siteData } = data;
 
     let weddingSite: Awaited<
       ReturnType<typeof prisma.weddingSite.create>
@@ -138,6 +147,27 @@ export const POST: APIRoute = async (context) => {
                 content: section.content?.trim() || null,
                 contentEn: section.contentEn?.trim() || null,
                 imageUrl: section.imageUrl?.trim() || null,
+                order: index,
+              }),
+            ),
+          });
+        }
+      }
+
+      if (scheduleItems) {
+        await transaction.weddingScheduleItem.deleteMany({
+          where: { siteId },
+        });
+        if (scheduleItems.length > 0) {
+          await transaction.weddingScheduleItem.createMany({
+            data: scheduleItems.map(
+              (item: ScheduleItemData, index: number) => ({
+                siteId,
+                time: item.time,
+                title: item.title,
+                titleEn: item.titleEn?.trim() || null,
+                description: item.description?.trim() || null,
+                descriptionEn: item.descriptionEn?.trim() || null,
                 order: index,
               }),
             ),

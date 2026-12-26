@@ -71,6 +71,11 @@ model WeddingSite {
   registryText    String?
   registryTextEn  String?
 
+  // Wedding Schedule
+  scheduleEnabled Boolean @default(false)
+  scheduleTitle   String  @default("Programa")
+  scheduleTitleEn String?
+
   // Travel Guide Section
   guideEnabled Boolean @default(false)
   guideTitle   String  @default("De aquí y de allá")
@@ -86,6 +91,7 @@ model WeddingSite {
   updatedAt DateTime @updatedAt
 
   events           Event[]
+  scheduleItems    WeddingScheduleItem[]
   guideSections    GuideSection[]
   rsvps            RSVP[]
   guests           WeddingGuest[]
@@ -152,6 +158,24 @@ model Event {
   locationEn String?
   address    String
   order      Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([siteId])
+}
+
+model WeddingScheduleItem {
+  id     String      @id @default(cuid())
+  siteId String
+  site   WeddingSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  time          String
+  title         String
+  titleEn       String?
+  description   String?
+  descriptionEn String?
+  order         Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

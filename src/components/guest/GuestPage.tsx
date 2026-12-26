@@ -6,6 +6,7 @@ import { PasswordPrompt } from './PasswordPrompt';
 import { EnvelopeInvitation } from './EnvelopeInvitation';
 import { GuestHeroSection } from './GuestHeroSection';
 import { GuestEventsSection } from './GuestEventsSection';
+import { GuestScheduleSection } from './GuestScheduleSection';
 import { GuestStorySection } from './GuestStorySection';
 import { GuestGallerySection } from './GuestGallerySection';
 import { GuestRegistrySection } from './GuestRegistrySection';
@@ -83,6 +84,17 @@ interface WeddingSite {
   registryTitleEn?: string | null;
   registryText?: string;
   registryTextEn?: string | null;
+  scheduleEnabled?: boolean;
+  scheduleTitle?: string;
+  scheduleTitleEn?: string | null;
+  scheduleItems?: Array<{
+    id: string;
+    time: string;
+    title: string;
+    titleEn?: string | null;
+    description?: string | null;
+    descriptionEn?: string | null;
+  }>;
   guideEnabled: boolean;
   guideTitle: string;
   guideTitleEn?: string | null;
@@ -317,6 +329,16 @@ export default function GuestPage({
           registryText:
             weddingSite.registryTextEn?.trim() ||
             weddingSite.registryText,
+          scheduleTitle:
+            weddingSite.scheduleTitleEn?.trim() ||
+            weddingSite.scheduleTitle ||
+            'Programa',
+          scheduleItems: (weddingSite.scheduleItems || []).map((item) => ({
+            ...item,
+            title: item.titleEn?.trim() || item.title,
+            description:
+              item.descriptionEn?.trim() || item.description,
+          })),
           guideTitle:
             weddingSite.guideTitleEn?.trim() || weddingSite.guideTitle,
           guideSections: weddingSite.guideSections?.map((section) => ({
@@ -516,6 +538,16 @@ export default function GuestPage({
                     ceremonyEvent?.date ?? displayedSite.weddingDate
                   }
                   countdownTime={ceremonyEvent?.time}
+                  calendarTitle={`${copy.weddingCalendarTitle}${
+                    displayedSite.brideName || displayedSite.groomName
+                      ? `: ${[displayedSite.brideName, displayedSite.groomName].filter(Boolean).join(' & ')}`
+                      : ''
+                  }`}
+                  calendarLocation={
+                    ceremonyEvent?.address || ceremonyEvent?.location
+                  }
+                  calendarDescription={copy.weddingCalendarDescription}
+                  calendarUid={displayedSite.slug}
                   heroImageUrl={displayedSite.heroImageUrl}
                   primaryColor={displayedSite.primaryColor}
                   headingFont={displayedSite.headingFont}
@@ -544,6 +576,19 @@ export default function GuestPage({
                 />
               </ScrollAnimationWrapper>
             )}
+            {displayedSite.scheduleEnabled &&
+              (displayedSite.scheduleItems?.length ?? 0) > 0 && (
+                <ScrollAnimationWrapper>
+                  <GuestScheduleSection
+                    title={displayedSite.scheduleTitle || 'Programa'}
+                    items={displayedSite.scheduleItems || []}
+                    primaryColor={displayedSite.primaryColor}
+                    secondaryColor={displayedSite.secondaryColor}
+                    headingFont={displayedSite.headingFont}
+                    bodyFont={displayedSite.bodyFont}
+                  />
+                </ScrollAnimationWrapper>
+              )}
             {hasGuideContent && homeGuideSections.length > 0 && (
               <>
                 <SectionDivider
@@ -628,7 +673,6 @@ export default function GuestPage({
                   registryTitle={displayedSite.registryTitle}
                   registryText={displayedSite.registryText}
                   primaryColor={displayedSite.primaryColor}
-                  secondaryColor={displayedSite.secondaryColor}
                   headingFont={displayedSite.headingFont}
                   bodyFont={displayedSite.bodyFont}
                 />

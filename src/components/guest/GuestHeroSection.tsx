@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
-
-const WEDDING_TIME_ZONE = 'America/Mexico_City';
+import { AddToCalendarButton } from './AddToCalendarButton';
+import { getTimeInTimeZone } from '../../lib/date-time';
 
 interface Countdown {
   days: number;
@@ -10,65 +10,14 @@ interface Countdown {
   seconds: number;
 }
 
-function getCountdownTarget(
-  date: Date | string | null | undefined,
-  time?: string,
-) {
-  if (!date) return null;
-
-  const weddingDate = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(weddingDate.getTime())) return null;
-
-  const timeMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time || '00:00');
-  if (!timeMatch) return null;
-
-  const dateParts = new Intl.DateTimeFormat('en-US', {
-    timeZone: WEDDING_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(weddingDate);
-  const getPart = (parts: Intl.DateTimeFormatPart[], type: string) =>
-    Number(parts.find((part) => part.type === type)?.value);
-
-  const year = getPart(dateParts, 'year');
-  const month = getPart(dateParts, 'month');
-  const day = getPart(dateParts, 'day');
-  const targetAsUtc = Date.UTC(
-    year,
-    month - 1,
-    day,
-    Number(timeMatch[1]),
-    Number(timeMatch[2]),
-  );
-
-  // Resolve Puebla's local ceremony time for every visitor.
-  const targetParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: WEDDING_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(targetAsUtc));
-  const zonedAsUtc = Date.UTC(
-    getPart(targetParts, 'year'),
-    getPart(targetParts, 'month') - 1,
-    getPart(targetParts, 'day'),
-    getPart(targetParts, 'hour'),
-    getPart(targetParts, 'minute'),
-    getPart(targetParts, 'second'),
-  );
-
-  return targetAsUtc - (zonedAsUtc - targetAsUtc);
-}
-
 interface HeroSectionProps {
   weddingDate?: Date | string | null;
   countdownDate?: Date | string | null;
   countdownTime?: string;
+  calendarTitle: string;
+  calendarLocation?: string;
+  calendarDescription: string;
+  calendarUid: string;
   heroImageUrl?: string;
   primaryColor?: string;
   headingFont?: string;
@@ -79,6 +28,10 @@ export function GuestHeroSection({
   weddingDate,
   countdownDate = weddingDate,
   countdownTime,
+  calendarTitle,
+  calendarLocation,
+  calendarDescription,
+  calendarUid,
   heroImageUrl,
   primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
@@ -88,11 +41,15 @@ export function GuestHeroSection({
   const [countdown, setCountdown] = useState<Countdown | null>(null);
 
   useEffect(() => {
-    const target = getCountdownTarget(countdownDate, countdownTime);
-    if (target === null) {
+    const targetDate = getTimeInTimeZone(
+      countdownDate,
+      countdownTime || '00:00',
+    );
+    if (targetDate === null) {
       setCountdown(null);
       return;
     }
+    const target = targetDate.getTime();
 
     const updateCountdown = () => {
       const remainingSeconds = Math.max(
@@ -196,44 +153,56 @@ export function GuestHeroSection({
           )}
 
           {countdown && (
-            <div
-              className="mx-auto mt-6 grid max-w-md grid-cols-4 gap-2"
-              role="timer"
-              aria-label={copy.countdownLabel}
-            >
-              {[
-                { value: countdown.days, label: copy.countdownDays },
-                { value: countdown.hours, label: copy.countdownHours },
-                { value: countdown.minutes, label: copy.countdownMinutes },
-                { value: countdown.seconds, label: copy.countdownSeconds },
-              ].map(({ value, label }) => (
-                <div key={label} className="min-w-0">
-                  <span
-                    className="block text-2xl font-light leading-none tabular-nums sm:text-4xl"
-                    style={{
-                      fontFamily: headingFont,
-                      textShadow: heroImageUrl
-                        ? '1px 1px 2px rgba(0,0,0,0.5)'
-                        : 'none',
-                      color: heroImageUrl ? '#ffffff' : '#333',
-                    }}
-                  >
-                    {value}
-                  </span>
-                  <span
-                    className="mt-2 block text-[9px] uppercase tracking-[0.12em] sm:text-xs"
-                    style={{
-                      textShadow: heroImageUrl
-                        ? '1px 1px 2px rgba(0,0,0,0.5)'
-                        : 'none',
-                      color: heroImageUrl ? '#ffffff' : '#666',
-                    }}
-                  >
-                    {label}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <>
+              <div
+                className="mx-auto mt-6 grid max-w-md grid-cols-4 gap-2"
+                role="timer"
+                aria-label={copy.countdownLabel}
+              >
+                {[
+                  { value: countdown.days, label: copy.countdownDays },
+                  { value: countdown.hours, label: copy.countdownHours },
+                  { value: countdown.minutes, label: copy.countdownMinutes },
+                  { value: countdown.seconds, label: copy.countdownSeconds },
+                ].map(({ value, label }) => (
+                  <div key={label} className="min-w-0">
+                    <span
+                      className="block text-2xl font-light leading-none tabular-nums sm:text-4xl"
+                      style={{
+                        fontFamily: headingFont,
+                        textShadow: heroImageUrl
+                          ? '1px 1px 2px rgba(0,0,0,0.5)'
+                          : 'none',
+                        color: heroImageUrl ? '#ffffff' : '#333',
+                      }}
+                    >
+                      {value}
+                    </span>
+                    <span
+                      className="mt-2 block text-[9px] uppercase tracking-[0.12em] sm:text-xs"
+                      style={{
+                        textShadow: heroImageUrl
+                          ? '1px 1px 2px rgba(0,0,0,0.5)'
+                          : 'none',
+                        color: heroImageUrl ? '#ffffff' : '#666',
+                      }}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <AddToCalendarButton
+                date={countdownDate ?? weddingDate}
+                time={countdownTime}
+                title={calendarTitle}
+                location={calendarLocation}
+                description={calendarDescription}
+                uid={calendarUid}
+                textColor={heroImageUrl ? '#ffffff' : '#555'}
+                borderColor={heroImageUrl ? '#ffffff99' : `${primaryColor}99`}
+              />
+            </>
           )}
 
           {/* Scroll indicator */}

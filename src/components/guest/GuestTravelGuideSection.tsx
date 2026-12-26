@@ -82,7 +82,11 @@ export function GuestTravelGuideSection({
           {visibleSections.map((section) => {
             const content = (
               <div
-                className={`${collapsible ? 'border-t pt-4' : ''} px-5 pb-5 sm:px-7 sm:pb-7`}
+                className={
+                  collapsible
+                    ? 'border-t px-5 pb-5 pt-4 sm:px-7 sm:pb-7'
+                    : 'pb-7'
+                }
                 style={{ borderColor: guideColors.gold }}
               >
                 {section.imageUrl && (
@@ -117,18 +121,15 @@ export function GuestTravelGuideSection({
                 />
               </summary>
             ) : (
-              <div className="p-5 sm:p-7">
-                <h3
-                  className="mb-3 border-b pb-3 text-xl font-semibold sm:text-2xl"
-                  style={{
-                    color: guideColors.talavera,
-                    borderColor: guideColors.gold,
-                    fontFamily: headingFont,
-                  }}
-                >
-                  {section.title}
-                </h3>
-              </div>
+              <h3
+                className="mb-3 text-xl font-semibold sm:text-2xl"
+                style={{
+                  color: guideColors.talavera,
+                  fontFamily: headingFont,
+                }}
+              >
+                {section.title}
+              </h3>
             );
 
             return collapsible ? (
@@ -143,8 +144,8 @@ export function GuestTravelGuideSection({
             ) : (
               <article
                 key={section.id}
-                className="overflow-hidden rounded-xl bg-white shadow-sm"
-                style={{ borderTop: `3px solid ${guideColors.talavera}` }}
+                className="border-b py-7 last:border-b-0"
+                style={{ borderColor: guideColors.gold }}
               >
                 {heading}
                 {content}

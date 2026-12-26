@@ -13,6 +13,7 @@ import { weddingSiteService } from '../lib/api';
 import { GlobalStylesSection } from './sections/GlobalStylesSection';
 import { HeroSection } from './sections/HeroSection';
 import { EventsSection } from './sections/EventsSection';
+import { ScheduleSection } from './sections/ScheduleSection';
 import { PublishingSection } from './sections/PublishingSection';
 import { StorySection } from './sections/StorySection';
 import { GallerySection } from './sections/GallerySection';
@@ -141,6 +142,19 @@ export default function BuilderForm({
           locationEn: event.locationEn || '',
           address: event.address,
         })) || [],
+
+      // Wedding Program
+      scheduleEnabled: initialData?.scheduleEnabled ?? false,
+      scheduleTitle: initialData?.scheduleTitle || 'Programa',
+      scheduleTitleEn: initialData?.scheduleTitleEn || '',
+      scheduleItems:
+        initialData?.scheduleItems?.map((item) => ({
+          time: item.time,
+          title: item.title,
+          titleEn: item.titleEn || '',
+          description: item.description || '',
+          descriptionEn: item.descriptionEn || '',
+        })) || [],
     },
   });
 
@@ -156,6 +170,10 @@ export default function BuilderForm({
   const eventsArray = useFieldArray({
     control,
     name: 'events',
+  });
+  const scheduleItemsArray = useFieldArray({
+    control,
+    name: 'scheduleItems',
   });
   const guideSectionsArray = useFieldArray({
     control,
@@ -215,6 +233,17 @@ export default function BuilderForm({
             location: event.location,
             locationEn: event.locationEn || '',
             address: event.address,
+          })) || [],
+        scheduleEnabled: initialData.scheduleEnabled ?? false,
+        scheduleTitle: initialData.scheduleTitle || 'Programa',
+        scheduleTitleEn: initialData.scheduleTitleEn || '',
+        scheduleItems:
+          initialData.scheduleItems?.map((item) => ({
+            time: item.time,
+            title: item.title,
+            titleEn: item.titleEn || '',
+            description: item.description || '',
+            descriptionEn: item.descriptionEn || '',
           })) || [],
       });
     }
@@ -336,6 +365,13 @@ export default function BuilderForm({
         errors={errors}
         control={control}
         eventsArray={eventsArray}
+      />
+
+      <ScheduleSection
+        register={register}
+        errors={errors}
+        enabled={watch('scheduleEnabled')}
+        scheduleItemsArray={scheduleItemsArray}
       />
 
       <TravelGuideSection

@@ -58,21 +58,16 @@ export function GuestEventsSection({
           {copy.whenWhere}
         </h2>
 
-        <div className="space-y-8 sm:space-y-12">
+        <div>
           {events.map((event, index) => (
-            <div
+            <article
               key={event.id || index}
-              className="bg-white rounded-lg shadow-lg overflow-hidden"
+              className="grid gap-5 border-b py-7 last:border-b-0 sm:grid-cols-[minmax(180px,0.8fr)_1.2fr] sm:gap-10 sm:py-9"
+              style={{ borderColor: `${secondaryColor}80` }}
             >
-              <div
-                className="p-6 sm:p-8"
-                style={{
-                  borderTop: `4px solid ${secondaryColor}`,
-                }}
-              >
-                {/* Event Title */}
+              <div>
                 <h3
-                  className="text-2xl sm:text-3xl font-bold mb-6"
+                  className="text-2xl font-medium sm:text-3xl"
                   style={{
                     fontFamily: headingFont,
                     color: secondaryColor,
@@ -80,54 +75,39 @@ export function GuestEventsSection({
                 >
                   {event.title}
                 </h3>
-
-                <div className="space-y-4">
-                  {/* Date */}
-                  <div className="flex items-start gap-3">
-                    <Calendar
-                      className="w-5 h-5 mt-1 shrink-0"
-                      style={{ color: primaryColor }}
-                    />
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {formatDate(event.date)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Time */}
-                  <div className="flex items-start gap-3">
-                    <Clock
-                      className="w-5 h-5 mt-1 shrink-0"
-                      style={{ color: primaryColor }}
-                    />
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {event.time}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div className="flex items-start gap-3">
-                    <MapPin
-                      className="w-5 h-5 mt-1 shrink-0"
-                      style={{ color: primaryColor }}
-                    />
-                    <div className="flex-1">
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address || event.location)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-gray-900 underline-offset-4 hover:underline"
-                      >
-                        {event.location}
-                      </a>
-                    </div>
-                  </div>
-                </div>
               </div>
-            </div>
+
+              <div className="space-y-3 text-gray-700">
+                <p className="flex items-start gap-3">
+                  <Calendar
+                    className="mt-1 h-4 w-4 shrink-0"
+                    style={{ color: primaryColor }}
+                  />
+                  <span>{formatDate(event.date)}</span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <Clock
+                    className="mt-1 h-4 w-4 shrink-0"
+                    style={{ color: primaryColor }}
+                  />
+                  <span>{event.time}</span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <MapPin
+                    className="mt-1 h-4 w-4 shrink-0"
+                    style={{ color: primaryColor }}
+                  />
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address || event.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {event.location}
+                  </a>
+                </p>
+              </div>
+            </article>
           ))}
         </div>
       </div>
