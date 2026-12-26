@@ -85,7 +85,7 @@ This is the single, public, scrollable page that guests view. Its content is 100
 | 2.5 | **RSVP Submission**     | When I submit the RSVP, the data must be sent and stored, becoming visible in the couple's "RSVP List" view on the Admin Page.                  | Must-Have |
 | 2.6 | **RSVP Confirmation**   | As a **Guest**, I want to see a clear "Thank You!" message after I submit my RSVP.                                                              | Must-Have |
 | 2.7 | **Mobile-First Design** | As a **Guest** (on my phone), the website must be perfectly formatted, with readable text and properly scaled images.                           | Must-Have |
-| 2.8 | **Travel Guide** | As a **Guest**, I want to browse the couple's bilingual travel guide, including practical information, recommendations, photos, and clickable links. | Should-Have |
+| 2.8 | **Travel Guide** | As a **Guest**, I want to open a separate bilingual travel guide from the invitation, with the welcome letter and wedding details kept on the invitation and the remaining guide sections available as expandable topics. | Should-Have |
 
 ## 4. Non-Functional Requirements (NFRs)
 

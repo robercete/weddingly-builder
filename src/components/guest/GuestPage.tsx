@@ -109,9 +109,13 @@ interface WeddingSite {
 
 interface GuestPageProps {
   slug: string;
+  view?: 'invitation' | 'guide';
 }
 
-export default function GuestPage({ slug }: GuestPageProps) {
+export default function GuestPage({
+  slug,
+  view = 'invitation',
+}: GuestPageProps) {
   const [loading, setLoading] = useState(true);
   const [language, setLanguage] = useState<GuestLanguage>('es');
   const [error, setError] = useState<string | null>(null);
@@ -167,7 +171,11 @@ export default function GuestPage({ slug }: GuestPageProps) {
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get('to');
     if (toParam) {
-      setGuestName(decodeURIComponent(toParam));
+      setGuestName(toParam);
+    }
+    const languageParam = params.get('lang');
+    if (languageParam === 'es' || languageParam === 'en') {
+      setLanguage(languageParam);
     }
 
     fetchWeddingSite();
@@ -320,6 +328,83 @@ export default function GuestPage({ slug }: GuestPageProps) {
     displayedSite.guideSections?.some(
       (section) => section.content?.trim() || section.imageUrl,
     );
+  const visibleGuideSections =
+    displayedSite.guideSections?.filter(
+      (section) => section.content?.trim() || section.imageUrl,
+    ) || [];
+  const normalizeTitle = (title: string) =>
+    title
+      .trim()
+      .toLocaleLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  const welcomeSection = visibleGuideSections.find((section) =>
+    [section.title, section.titleEn || ''].some((title) =>
+      ['carta de bienvenida', 'welcome letter'].includes(
+        normalizeTitle(title),
+      ),
+    ),
+  );
+  const weddingDetailsSection = visibleGuideSections.find((section) =>
+    [section.title, section.titleEn || ''].some((title) =>
+      ['todo sobre la boda', 'wedding details'].includes(
+        normalizeTitle(title),
+      ),
+    ),
+  );
+  const homeGuideSections = [welcomeSection, weddingDetailsSection].filter(
+    (section): section is NonNullable<typeof section> => Boolean(section),
+  );
+  const homeGuideSectionIds = new Set(
+    homeGuideSections.map((section) => section.id),
+  );
+  const travelGuideSections = visibleGuideSections.filter(
+    (section) => !homeGuideSectionIds.has(section.id),
+  );
+  const routeQuery = new URLSearchParams({ lang: language });
+  if (guestName) routeQuery.set('to', guestName);
+  const invitationHref = `/${slug}?${routeQuery.toString()}`;
+  const travelGuideHref = `/${slug}/guia?${routeQuery.toString()}`;
+
+  if (view === 'guide') {
+    return (
+      <GuestLanguageProvider language={language}>
+        <LanguageSelector
+          language={language}
+          onChange={handleLanguageChange}
+        />
+        <main
+          className="min-h-screen px-4 py-20"
+          style={{
+            backgroundColor: '#F6F2E8',
+            fontFamily: displayedSite.bodyFont,
+          }}
+        >
+          <div className="mx-auto mb-6 max-w-5xl">
+            <a
+              href={invitationHref}
+              className="font-medium underline underline-offset-4"
+              style={{ color: '#1C5D79' }}
+            >
+              ← {copy.backToInvitation}
+            </a>
+          </div>
+          {hasGuideContent && travelGuideSections.length > 0 ? (
+            <GuestTravelGuideSection
+              title={displayedSite.guideTitle}
+              sections={travelGuideSections}
+              headingFont={displayedSite.headingFont}
+              bodyFont={displayedSite.bodyFont}
+            />
+          ) : (
+            <p className="mx-auto max-w-5xl text-center text-gray-700">
+              {copy.guideNoContent}
+            </p>
+          )}
+        </main>
+      </GuestLanguageProvider>
+    );
+  }
 
   return (
     <GuestLanguageProvider language={language}>
@@ -414,6 +499,37 @@ export default function GuestPage({ slug }: GuestPageProps) {
                 />
               </ScrollAnimationWrapper>
             )}
+            {hasGuideContent && homeGuideSections.length > 0 && (
+              <>
+                <SectionDivider
+                  primaryColor={displayedSite.primaryColor}
+                  accentColor={displayedSite.accentColor}
+                />
+                <ScrollAnimationWrapper>
+                  <GuestTravelGuideSection
+                    title={displayedSite.guideTitle}
+                    sections={homeGuideSections}
+                    headingFont={displayedSite.headingFont}
+                    bodyFont={displayedSite.bodyFont}
+                    collapsible={false}
+                  />
+                </ScrollAnimationWrapper>
+                {travelGuideSections.length > 0 && (
+                  <div
+                    className="px-4 pb-12 text-center"
+                    style={{ backgroundColor: '#F6F2E8' }}
+                  >
+                    <a
+                      href={travelGuideHref}
+                      className="inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: '#1C5D79' }}
+                    >
+                      {copy.travelGuideLink}
+                    </a>
+                  </div>
+                )}
+              </>
+            )}
             {/* Divider */}
             {displayedSite.storyEnabled && (
               <SectionDivider
@@ -472,22 +588,6 @@ export default function GuestPage({ slug }: GuestPageProps) {
                   bodyFont={displayedSite.bodyFont}
                 />
               </ScrollAnimationWrapper>
-            )}
-            {hasGuideContent && (
-              <>
-                <SectionDivider
-                  primaryColor={displayedSite.primaryColor}
-                  accentColor={displayedSite.accentColor}
-                />
-                <ScrollAnimationWrapper>
-                  <GuestTravelGuideSection
-                    title={displayedSite.guideTitle}
-                    sections={displayedSite.guideSections || []}
-                    headingFont={displayedSite.headingFont}
-                    bodyFont={displayedSite.bodyFont}
-                  />
-                </ScrollAnimationWrapper>
-              </>
             )}
             {/* RSVP Section */}
             <ScrollAnimationWrapper>
