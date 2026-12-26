@@ -66,8 +66,6 @@ function getCountdownTarget(
 }
 
 interface HeroSectionProps {
-  brideName?: string;
-  groomName?: string;
   weddingDate?: Date | string | null;
   countdownDate?: Date | string | null;
   countdownTime?: string;
@@ -78,8 +76,6 @@ interface HeroSectionProps {
 }
 
 export function GuestHeroSection({
-  brideName,
-  groomName,
   weddingDate,
   countdownDate = weddingDate,
   countdownTime,
@@ -176,28 +172,13 @@ export function GuestHeroSection({
           </p>
 
           <img
-            src="/images/floral-heart-wreath.svg"
-            alt=""
-            aria-hidden="true"
-            className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-6"
+            src="/images/cris-roberto-rings.png"
+            alt={copy.coupleLogoAlt}
+            className="mx-auto mb-6 block w-full max-w-3xl object-contain"
             style={{
               filter: heroImageUrl ? 'brightness(0) invert(1)' : undefined,
             }}
           />
-
-          {/* Names */}
-          <h1
-            className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-6 drop-shadow-lg"
-            style={{
-              fontFamily: headingFont,
-              textShadow: heroImageUrl
-                ? '2px 2px 4px rgba(0,0,0,0.5)'
-                : 'none',
-              color: heroImageUrl ? '#ffffff' : '#333',
-            }}
-          >
-            {brideName} & {groomName}
-          </h1>
 
           {/* Date */}
           {weddingDate && (

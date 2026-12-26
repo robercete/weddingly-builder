@@ -477,8 +477,6 @@ export default function GuestPage({
             transition={{ duration: 0.8 }}
           >
             <EnvelopeInvitation
-              brideName={displayedSite.brideName}
-              groomName={displayedSite.groomName}
               guestName={guestName || undefined}
               primaryColor={displayedSite.primaryColor}
               secondaryColor={displayedSite.secondaryColor}
@@ -513,8 +511,6 @@ export default function GuestPage({
             {displayedSite.heroEnabled && (
               <ScrollAnimationWrapper delay={0.2}>
                 <GuestHeroSection
-                  brideName={displayedSite.brideName}
-                  groomName={displayedSite.groomName}
                   weddingDate={displayedSite.weddingDate}
                   countdownDate={
                     ceremonyEvent?.date ?? displayedSite.weddingDate

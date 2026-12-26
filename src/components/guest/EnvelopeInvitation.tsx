@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
 
 interface EnvelopeInvitationProps {
-  brideName?: string;
-  groomName?: string;
   guestName?: string;
   primaryColor?: string;
   secondaryColor?: string;
@@ -13,8 +11,6 @@ interface EnvelopeInvitationProps {
 }
 
 export function EnvelopeInvitation({
-  brideName,
-  groomName,
   guestName,
   primaryColor = '#e4b6c6',
   secondaryColor = '#d4a5a5',
@@ -103,10 +99,9 @@ export function EnvelopeInvitation({
             {/* Letter inside */}
             <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-3 sm:p-4">
               <img
-                src="/images/floral-heart-wreath.svg"
-                alt=""
-                aria-hidden="true"
-                className="w-20 h-20 sm:w-24 sm:h-24 object-contain mb-2"
+                src="/images/cris-roberto-rings.png"
+                alt={copy.coupleLogoAlt}
+                className="mb-2 w-full max-w-52 object-contain sm:max-w-56"
               />
               <h2
                 className="text-lg sm:text-xl leading-tight font-bold text-center mb-3"
@@ -117,15 +112,6 @@ export function EnvelopeInvitation({
               >
                 {copy.invitationHeading}
               </h2>
-              <p
-                className="text-base sm:text-xl font-semibold text-center"
-                style={{
-                  fontFamily: headingFont,
-                  color: primaryColor,
-                }}
-              >
-                {brideName} & {groomName}
-              </p>
             </div>
 
           </div>
