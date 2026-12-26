@@ -1,9 +1,76 @@
+import { useEffect, useState } from 'react';
 import { useGuestLanguage } from './GuestLanguageContext';
+
+const WEDDING_TIME_ZONE = 'America/Mexico_City';
+
+interface Countdown {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function getCountdownTarget(
+  date: Date | string | null | undefined,
+  time?: string,
+) {
+  if (!date) return null;
+
+  const weddingDate = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(weddingDate.getTime())) return null;
+
+  const timeMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time || '00:00');
+  if (!timeMatch) return null;
+
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: WEDDING_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(weddingDate);
+  const getPart = (parts: Intl.DateTimeFormatPart[], type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  const year = getPart(dateParts, 'year');
+  const month = getPart(dateParts, 'month');
+  const day = getPart(dateParts, 'day');
+  const targetAsUtc = Date.UTC(
+    year,
+    month - 1,
+    day,
+    Number(timeMatch[1]),
+    Number(timeMatch[2]),
+  );
+
+  // Resolve Puebla's local ceremony time for every visitor.
+  const targetParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: WEDDING_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(targetAsUtc));
+  const zonedAsUtc = Date.UTC(
+    getPart(targetParts, 'year'),
+    getPart(targetParts, 'month') - 1,
+    getPart(targetParts, 'day'),
+    getPart(targetParts, 'hour'),
+    getPart(targetParts, 'minute'),
+    getPart(targetParts, 'second'),
+  );
+
+  return targetAsUtc - (zonedAsUtc - targetAsUtc);
+}
 
 interface HeroSectionProps {
   brideName?: string;
   groomName?: string;
   weddingDate?: Date | string | null;
+  countdownDate?: Date | string | null;
+  countdownTime?: string;
   heroImageUrl?: string;
   primaryColor?: string;
   headingFont?: string;
@@ -14,12 +81,46 @@ export function GuestHeroSection({
   brideName,
   groomName,
   weddingDate,
+  countdownDate = weddingDate,
+  countdownTime,
   heroImageUrl,
   primaryColor = '#e4b6c6',
   headingFont = 'Playfair Display',
   guestName,
 }: HeroSectionProps) {
   const { language, copy } = useGuestLanguage();
+  const [countdown, setCountdown] = useState<Countdown | null>(null);
+
+  useEffect(() => {
+    const target = getCountdownTarget(countdownDate, countdownTime);
+    if (target === null) {
+      setCountdown(null);
+      return;
+    }
+
+    const updateCountdown = () => {
+      const remainingSeconds = Math.max(
+        0,
+        Math.floor((target - Date.now()) / 1000),
+      );
+
+      setCountdown({
+        days: Math.floor(remainingSeconds / 86400),
+        hours: Math.floor((remainingSeconds % 86400) / 3600),
+        minutes: Math.floor((remainingSeconds % 3600) / 60),
+        seconds: remainingSeconds % 60,
+      });
+
+      if (target <= Date.now()) {
+        window.clearInterval(interval);
+      }
+    };
+
+    const interval = window.setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    return () => window.clearInterval(interval);
+  }, [countdownDate, countdownTime]);
 
   const formatDate = (date: Date | string | null | undefined) => {
     if (!date) return '';
@@ -111,6 +212,47 @@ export function GuestHeroSection({
             >
               {formatDate(weddingDate)}
             </p>
+          )}
+
+          {countdown && (
+            <div
+              className="mx-auto mt-6 grid max-w-md grid-cols-4 gap-2"
+              role="timer"
+              aria-label={copy.countdownLabel}
+            >
+              {[
+                { value: countdown.days, label: copy.countdownDays },
+                { value: countdown.hours, label: copy.countdownHours },
+                { value: countdown.minutes, label: copy.countdownMinutes },
+                { value: countdown.seconds, label: copy.countdownSeconds },
+              ].map(({ value, label }) => (
+                <div key={label} className="min-w-0">
+                  <span
+                    className="block text-2xl font-light leading-none tabular-nums sm:text-4xl"
+                    style={{
+                      fontFamily: headingFont,
+                      textShadow: heroImageUrl
+                        ? '1px 1px 2px rgba(0,0,0,0.5)'
+                        : 'none',
+                      color: heroImageUrl ? '#ffffff' : '#333',
+                    }}
+                  >
+                    {value}
+                  </span>
+                  <span
+                    className="mt-2 block text-[9px] uppercase tracking-[0.12em] sm:text-xs"
+                    style={{
+                      textShadow: heroImageUrl
+                        ? '1px 1px 2px rgba(0,0,0,0.5)'
+                        : 'none',
+                      color: heroImageUrl ? '#ffffff' : '#666',
+                    }}
+                  >
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
 
           {/* Scroll indicator */}

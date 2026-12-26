@@ -63,6 +63,11 @@ export const guestCopy = {
     mute: 'Mute',
     unmute: 'Unmute',
     closePlayer: 'Close player',
+    countdownLabel: 'Countdown to the wedding',
+    countdownDays: 'Days',
+    countdownHours: 'Hours',
+    countdownMinutes: 'Minutes',
+    countdownSeconds: 'Seconds',
     footerCredit: 'Created with care by',
   },
   es: {
@@ -124,6 +129,11 @@ export const guestCopy = {
     mute: 'Silenciar',
     unmute: 'Activar sonido',
     closePlayer: 'Cerrar reproductor',
+    countdownLabel: 'Cuenta atrás para la boda',
+    countdownDays: 'Días',
+    countdownHours: 'Horas',
+    countdownMinutes: 'Minutos',
+    countdownSeconds: 'Segundos',
     footerCredit: 'Creado con cariño por',
   },
 } as const;

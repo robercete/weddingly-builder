@@ -333,6 +333,9 @@ export default function GuestPage({
           }),
         }
       : weddingSite;
+  const ceremonyEvent = displayedSite.events.find((event) =>
+    /ceremon/i.test(`${event.title} ${event.titleEn || ''}`),
+  );
   const hasGuideContent =
     displayedSite.guideEnabled &&
     displayedSite.guideSections?.some(
@@ -513,6 +516,10 @@ export default function GuestPage({
                   brideName={displayedSite.brideName}
                   groomName={displayedSite.groomName}
                   weddingDate={displayedSite.weddingDate}
+                  countdownDate={
+                    ceremonyEvent?.date ?? displayedSite.weddingDate
+                  }
+                  countdownTime={ceremonyEvent?.time}
                   heroImageUrl={displayedSite.heroImageUrl}
                   primaryColor={displayedSite.primaryColor}
                   headingFont={displayedSite.headingFont}
