@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import BuilderForm from './BuilderForm';
-import RSVPList from './RSVPList';
 import { Button } from './ui/button';
 import { LogOut } from 'lucide-react';
 import type { WeddingSite } from '../lib/validations';
@@ -10,7 +9,7 @@ import GuestManager from './GuestManager';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<
-    'builder' | 'rsvps' | 'guests' | 'admins'
+    'builder' | 'guests' | 'admins'
   >('builder');
   const [weddingSite, setWeddingSite] = useState<WeddingSite | null>(
     null,
@@ -110,16 +109,6 @@ export default function AdminDashboard() {
             >
               Invitados
             </button>
-            <button
-              onClick={() => setActiveTab('rsvps')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'rsvps'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              RSVP List
-            </button>
             {canManageAdmins && (
               <button
                 onClick={() => setActiveTab('admins')}
@@ -145,8 +134,6 @@ export default function AdminDashboard() {
           />
         ) : activeTab === 'guests' ? (
           <GuestManager />
-        ) : activeTab === 'rsvps' ? (
-          <RSVPList siteId={weddingSite?.id} />
         ) : (
           <AdminAccessManager hasWeddingSite={Boolean(weddingSite)} />
         )}

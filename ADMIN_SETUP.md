@@ -85,12 +85,6 @@ The admin interface includes these views:
 - ✅ **Section Toggles**: Enable/disable any section
 - ✅ **Publishing**: Generate unique URL slug and optional password protection
 
-#### RSVP List View (Guest Management)
-
-- ✅ **RSVP Dashboard**: View all guest responses in a table
-- ✅ **Analytics**: Quick summary of attending/declined guests
-- ✅ **CSV Export**: Download RSVP list as CSV file
-
 #### Invitados
 
 - Add, edit, and remove invited guests and their maximum adult/child passes
@@ -98,6 +92,8 @@ The admin interface includes these views:
   and dietary restrictions
 - Guests search by first name and first surname before responding; their choices
   are limited to the pass counts assigned in the admin
+- Export the current guest list, pass limits, RSVP answers, and dietary
+  restrictions to CSV
 
 ### Authentication
 
@@ -111,10 +107,9 @@ The admin interface includes these views:
 - `/api/auth/register` - User registration
 - `/api/auth/logout` - User logout
 - `/api/wedding/site` - Get/Update wedding site data
-- `/api/rsvp/list` - Get all RSVPs
-- `/api/rsvp/export` - Export RSVPs to CSV
 - `/api/admin/guests` - List or add invited guests (authenticated)
 - `/api/admin/guests/:id` - Edit or remove an invited guest (authenticated)
+- `/api/admin/guests/export` - Export the current guest list to CSV (authenticated)
 - `/api/rsvp/:slug` - Look up an invitation and submit its response
 
 ## Database Schema
@@ -141,7 +136,7 @@ The admin interface includes these views:
 ### Managing Your Site
 
 - Access the admin dashboard at `/admin`
-- Switch between "Builder" and "RSVP List" tabs
+- Switch between "Builder" and "Invitados" tabs
 - Make changes and click "Save Draft" or "Publish Website"
 
 ## Development Tools

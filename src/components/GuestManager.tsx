@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
+import { Download } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
@@ -41,6 +42,7 @@ export default function GuestManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     void fetchGuests();
@@ -117,6 +119,32 @@ export default function GuestManager() {
       toast.success('Invitado eliminado');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Error al eliminar el invitado');
+    }
+  };
+
+  const exportGuests = async () => {
+    setExporting(true);
+    try {
+      const response = await fetch('/api/admin/guests/export');
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'No se pudo exportar la lista');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `invitados-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('Lista de invitados exportada');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo exportar la lista');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -215,8 +243,17 @@ export default function GuestManager() {
       </section>
 
       <section className="overflow-hidden rounded-lg border bg-white">
-        <div className="border-b px-5 py-4">
+        <div className="flex items-center justify-between gap-4 border-b px-5 py-4">
           <h2 className="text-lg font-semibold">Lista de invitados ({guests.length})</h2>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void exportGuests()}
+            disabled={exporting}
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exportando...' : 'Exportar CSV'}
+          </Button>
         </div>
         {guests.length === 0 ? (
           <p className="p-8 text-center text-gray-500">
