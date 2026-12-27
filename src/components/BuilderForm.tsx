@@ -14,7 +14,11 @@ import { GlobalStylesSection } from './sections/GlobalStylesSection';
 import { HeroSection } from './sections/HeroSection';
 import { EventsSection } from './sections/EventsSection';
 import { PublishingSection } from './sections/PublishingSection';
-import { DEFAULT_THEME, normalizeHexColor } from './guest/theme';
+import {
+  DEFAULT_THEME,
+  normalizeBorderWidth,
+  normalizeHexColor,
+} from './guest/theme';
 import { StorySection } from './sections/StorySection';
 import { GallerySection } from './sections/GallerySection';
 import { RegistrySection } from './sections/RegistrySection';
@@ -137,6 +141,14 @@ const buildFormDefaults = (initialData?: WeddingSite): WeddingSiteFormData => {
     envelopeColor: normalizeHexColor(
       initialData?.envelopeColor,
       DEFAULT_THEME.envelopeColor,
+    ),
+    envelopeCardColor: normalizeHexColor(
+      initialData?.envelopeCardColor,
+      DEFAULT_THEME.envelopeCardColor,
+    ),
+    envelopeBorderWidth: normalizeBorderWidth(
+      initialData?.envelopeBorderWidth,
+      DEFAULT_THEME.envelopeBorderWidth,
     ),
     contentColor: normalizeHexColor(
       initialData?.contentColor,

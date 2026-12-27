@@ -24,6 +24,12 @@ const hexColorSchema = z
 // Global Styles Schema
 export const globalStylesSchema = z.object({
   envelopeColor: hexColorSchema,
+  envelopeCardColor: hexColorSchema,
+  envelopeBorderWidth: z.coerce
+    .number()
+    .int()
+    .min(0, 'Border width must be at least 0px')
+    .max(48, 'Border width must be at most 48px'),
   contentColor: hexColorSchema,
   backgroundColor: hexColorSchema,
   backgroundGradientColor: hexColorSchema,
@@ -127,6 +133,12 @@ export const weddingSiteSchema = z.object({
   secondaryColor: z.string().optional(),
   accentColor: z.string().optional(),
   envelopeColor: hexColorSchema,
+  envelopeCardColor: hexColorSchema,
+  envelopeBorderWidth: z.coerce
+    .number()
+    .int()
+    .min(0, 'Border width must be at least 0px')
+    .max(48, 'Border width must be at most 48px'),
   contentColor: hexColorSchema,
   backgroundColor: hexColorSchema,
   backgroundGradientColor: hexColorSchema,
@@ -239,6 +251,8 @@ export interface WeddingSite {
   secondaryColor: string;
   accentColor: string;
   envelopeColor?: string;
+  envelopeCardColor?: string;
+  envelopeBorderWidth?: number;
   contentColor?: string;
   backgroundColor?: string;
   backgroundGradientColor?: string;

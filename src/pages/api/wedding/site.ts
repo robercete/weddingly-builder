@@ -76,8 +76,16 @@ export const POST: APIRoute = async (context) => {
     const existingSite = await getWeddingSiteForUser(session.userId);
 
     const { events, guideSections, scheduleItems, ...siteData } = data;
+    const normalizedBorderWidth =
+      typeof siteData.envelopeBorderWidth === 'number' &&
+      Number.isFinite(siteData.envelopeBorderWidth)
+        ? Math.max(0, Math.min(48, Math.round(siteData.envelopeBorderWidth)))
+        : undefined;
     const normalizedSiteData = {
       ...siteData,
+      ...(normalizedBorderWidth !== undefined
+        ? { envelopeBorderWidth: normalizedBorderWidth }
+        : {}),
       weddingDate: siteData.weddingDate
         ? new Date(siteData.weddingDate)
         : null,

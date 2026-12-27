@@ -6,6 +6,8 @@ import { BEIGE, PLUM } from './theme';
 interface EnvelopeInvitationProps {
   guestName?: string;
   primaryColor?: string;
+  cardColor?: string;
+  borderWidth?: number;
   secondaryColor?: string;
   gradientColor?: string;
   headingFont?: string;
@@ -15,6 +17,8 @@ interface EnvelopeInvitationProps {
 export function EnvelopeInvitation({
   guestName,
   primaryColor = PLUM,
+  cardColor = '#ffffff',
+  borderWidth = 24,
   secondaryColor = BEIGE,
   gradientColor = primaryColor,
   headingFont = 'Playfair Display',
@@ -90,6 +94,7 @@ export function EnvelopeInvitation({
             className="relative h-64 w-full rounded-lg shadow-2xl sm:h-72"
             style={{
               backgroundColor: primaryColor,
+              padding: `${borderWidth}px`,
             }}
           >
             {/* Envelope flap */}
@@ -106,7 +111,10 @@ export function EnvelopeInvitation({
             />
 
             {/* Letter inside */}
-            <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner px-5 py-6 sm:px-7">
+            <div
+              className="relative z-10 flex h-full w-full flex-col items-center justify-center rounded-md shadow-inner px-5 py-6 sm:px-7"
+              style={{ backgroundColor: cardColor }}
+            >
               <img
                 src="/images/cris-roberto-rings.png"
                 alt={copy.coupleLogoAlt}

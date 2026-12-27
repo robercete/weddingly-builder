@@ -40,6 +40,8 @@ model WeddingSite {
   secondaryColor          String @default("#d4a5a5")
   accentColor             String @default("#9b7e7e")
   envelopeColor           String @default("#7c035c")
+  envelopeCardColor       String @default("#ffffff")
+  envelopeBorderWidth     Int    @default(24)
   contentColor            String @default("#7c035c")
   backgroundColor         String @default("#f0e4c1")
   backgroundGradientColor String @default("#7c035c")

@@ -23,6 +23,7 @@ import {
 } from './GuestLanguageContext';
 import {
   DEFAULT_THEME,
+  normalizeBorderWidth,
   normalizeHexColor,
 } from './theme';
 
@@ -69,6 +70,8 @@ interface WeddingSite {
   secondaryColor: string;
   accentColor: string;
   envelopeColor?: string | null;
+  envelopeCardColor?: string | null;
+  envelopeBorderWidth?: number | null;
   contentColor?: string | null;
   backgroundColor?: string | null;
   backgroundGradientColor?: string | null;
@@ -334,6 +337,14 @@ export default function GuestPage({
       weddingSite.envelopeColor,
       DEFAULT_THEME.envelopeColor,
     ),
+    envelopeCardColor: normalizeHexColor(
+      weddingSite.envelopeCardColor,
+      DEFAULT_THEME.envelopeCardColor,
+    ),
+    envelopeBorderWidth: normalizeBorderWidth(
+      weddingSite.envelopeBorderWidth,
+      DEFAULT_THEME.envelopeBorderWidth,
+    ),
     contentColor: normalizeHexColor(
       weddingSite.contentColor,
       DEFAULT_THEME.contentColor,
@@ -567,6 +578,8 @@ export default function GuestPage({
             <EnvelopeInvitation
               guestName={guestName || undefined}
               primaryColor={theme.envelopeColor}
+              cardColor={theme.envelopeCardColor}
+              borderWidth={theme.envelopeBorderWidth}
               secondaryColor={theme.backgroundColor}
               gradientColor={theme.backgroundGradientColor}
               headingFont={displayedSite.headingFont}

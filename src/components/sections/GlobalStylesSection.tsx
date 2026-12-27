@@ -24,8 +24,13 @@ interface GlobalStylesSectionProps {
 const colorFields = [
   {
     name: 'envelopeColor',
-    label: 'Envelope Color',
-    description: 'Frame, text, and button on the opening screen before opening the invitation.',
+    label: 'Envelope Border Color',
+    description: 'Outer frame, text, and button on the opening screen before opening the invitation.',
+  },
+  {
+    name: 'envelopeCardColor',
+    label: 'Envelope Card Background Color',
+    description: 'Background color inside the opening card (behind the logo and invitation text).',
   },
   {
     name: 'contentColor',
@@ -106,6 +111,49 @@ export function GlobalStylesSection({
               )}
             />
           ))}
+
+          <Controller
+            name="envelopeBorderWidth"
+            control={control}
+            render={({ field }) => (
+              <div className="space-y-2 rounded-lg border p-3">
+                <div>
+                  <label className="text-sm font-medium">
+                    Envelope Border Width (px)
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Thickness of the outer frame around the opening card (0 to 48 px).
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={48}
+                    step={1}
+                    value={typeof field.value === 'number' ? field.value : 24}
+                    onChange={(event) => field.onChange(Number(event.target.value))}
+                    className="flex-1 accent-[#7c035c]"
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={48}
+                    step={1}
+                    value={field.value ?? 24}
+                    onChange={(event) => field.onChange(Number(event.target.value))}
+                    onBlur={field.onBlur}
+                    className="w-20 font-mono"
+                  />
+                </div>
+                {errors.envelopeBorderWidth && (
+                  <p className="text-sm text-red-500">
+                    {errors.envelopeBorderWidth.message}
+                  </p>
+                )}
+              </div>
+            )}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
