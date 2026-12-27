@@ -94,9 +94,9 @@ export function EnvelopeInvitation({
           >
             {/* Envelope flap */}
             <motion.div
-              className="absolute inset-0 origin-top"
+              className="absolute inset-0 origin-top rounded-t-lg"
               style={{
-                backgroundColor: secondaryColor,
+                backgroundColor: primaryColor,
                 clipPath: 'polygon(0 0, 50% 40%, 100% 0)',
               }}
               animate={{

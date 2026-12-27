@@ -103,30 +103,42 @@ export function FloatingDecorations({
         }}
       />
 
-      {/* Small floating hearts/circles */}
-      {[...Array(6)].map((_, i) => (
+      {/* Small floating circles scattered organically */}
+      {[
+        { left: '8%', top: '14%', size: 'w-3 h-3', y: -26, x: 8, duration: 5.2, delay: 0.1 },
+        { left: '24%', top: '72%', size: 'w-2.5 h-2.5', y: -32, x: -6, duration: 6.4, delay: 1.2 },
+        { left: '41%', top: '18%', size: 'w-2 h-2', y: -22, x: 10, duration: 4.8, delay: 0.7 },
+        { left: '63%', top: '84%', size: 'w-3.5 h-3.5', y: -28, x: -10, duration: 7.1, delay: 0.4 },
+        { left: '78%', top: '26%', size: 'w-3 h-3', y: -34, x: 6, duration: 5.8, delay: 1.6 },
+        { left: '91%', top: '58%', size: 'w-2.5 h-2.5', y: -24, x: -8, duration: 6.7, delay: 0.9 },
+        { left: '16%', top: '46%', size: 'w-2 h-2', y: -20, x: 7, duration: 5.5, delay: 2.1 },
+        { left: '52%', top: '62%', size: 'w-3 h-3', y: -30, x: -5, duration: 6.1, delay: 1.4 },
+        { left: '84%', top: '10%', size: 'w-2 h-2', y: -18, x: -6, duration: 4.9, delay: 1.9 },
+        { left: '34%', top: '88%', size: 'w-3 h-3', y: -26, x: 9, duration: 7.4, delay: 0.3 },
+      ].map((dot, i) => (
         <motion.div
           key={i}
-          className="absolute w-3 h-3 rounded-full opacity-20"
+          className={`absolute ${dot.size} rounded-full opacity-20`}
           style={{
             backgroundColor:
               i % 3 === 0
                 ? primaryColor
                 : i % 3 === 1
-                ? secondaryColor
-                : accentColor,
-            left: `${15 + i * 15}%`,
-            top: `${20 + i * 10}%`,
+                  ? secondaryColor
+                  : accentColor,
+            left: dot.left,
+            top: dot.top,
           }}
           animate={{
-            y: [0, -30, 0],
+            y: [0, dot.y, 0],
+            x: [0, dot.x, 0],
             opacity: [0.1, 0.3, 0.1],
           }}
           transition={{
-            duration: 4 + i,
+            duration: dot.duration,
             repeat: Infinity,
             ease: 'easeInOut',
-            delay: i * 0.5,
+            delay: dot.delay,
           }}
         />
       ))}

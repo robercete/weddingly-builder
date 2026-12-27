@@ -112,7 +112,11 @@ export function GuestTravelGuideSection({
                 )}
               </div>
             );
-            const heading = collapsible ? (
+            const shouldHideHeading =
+              !collapsible &&
+              section.title.trim().toLocaleLowerCase() ===
+                title.trim().toLocaleLowerCase();
+            const heading = shouldHideHeading ? null : collapsible ? (
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden sm:p-7">
                 <h3
                   className="text-left text-xl font-semibold sm:text-2xl"
