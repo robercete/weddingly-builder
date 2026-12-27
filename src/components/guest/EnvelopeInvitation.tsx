@@ -106,26 +106,21 @@ export function EnvelopeInvitation({
             />
 
             {/* Letter inside */}
-            <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner p-3 sm:p-4">
-              <div
-                className="flex w-full flex-col items-center rounded-md border-2 px-3 py-4 sm:px-5"
-                style={{ borderColor: primaryColor }}
+            <div className="absolute inset-4 sm:inset-6 flex flex-col items-center justify-center bg-white rounded-md shadow-inner px-5 py-6 sm:px-7">
+              <img
+                src="/images/cris-roberto-rings.png"
+                alt={copy.coupleLogoAlt}
+                className="mb-2 w-full max-w-52 object-contain sm:max-w-56"
+              />
+              <h2
+                className="text-lg sm:text-xl leading-tight font-bold text-center"
+                style={{
+                  fontFamily: headingFont,
+                  color: primaryColor,
+                }}
               >
-                <img
-                  src="/images/cris-roberto-rings.png"
-                  alt={copy.coupleLogoAlt}
-                  className="mb-2 w-full max-w-52 object-contain sm:max-w-56"
-                />
-                <h2
-                  className="text-lg sm:text-xl leading-tight font-bold text-center"
-                  style={{
-                    fontFamily: headingFont,
-                    color: primaryColor,
-                  }}
-                >
-                  {copy.invitationHeading}
-                </h2>
-              </div>
+                {copy.invitationHeading}
+              </h2>
             </div>
 
           </div>
