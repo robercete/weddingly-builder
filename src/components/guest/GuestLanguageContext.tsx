@@ -57,6 +57,9 @@ export const guestCopy = {
     required: 'This field is required',
     attendingYes: "Yes, I'll be there!",
     attendingNo: "Sorry, can't make it",
+    selectAttendance: 'Select an option',
+    selectAtLeastOneGuest:
+      'Please select at least 1 guest (or choose that you cannot attend).',
     dietaryRestrictions: 'Dietary Restrictions (Optional)',
     dietaryPlaceholder: 'Any allergies or dietary needs?',
     messageForCouple: 'Message for the Couple (Optional)',
@@ -69,6 +72,8 @@ export const guestCopy = {
     thankYou: 'Thank You!',
     rsvpReceived:
       "We've received your RSVP. We can't wait to celebrate with you!",
+    rsvpDeclinedReceived:
+      "We've received your response. We're sorry you can't make it!",
     passwordProtected: 'Password Protected',
     passwordInstructions:
       'Please enter the password to view this wedding website',
@@ -145,6 +150,9 @@ export const guestCopy = {
     required: 'Este campo es obligatorio',
     attendingYes: '¡Sí, allí estaré!',
     attendingNo: 'Lo siento, no podré asistir',
+    selectAttendance: 'Selecciona una opción',
+    selectAtLeastOneGuest:
+      'Selecciona al menos 1 asistente (o indica que no podrás asistir).',
     dietaryRestrictions: 'Restricciones alimentarias (opcional)',
     dietaryPlaceholder: '¿Alguna alergia o preferencia alimentaria?',
     messageForCouple: 'Mensaje para la pareja (opcional)',
@@ -157,6 +165,8 @@ export const guestCopy = {
     thankYou: '¡Muchas gracias!',
     rsvpReceived:
       'Hemos recibido tu respuesta. ¡Tenemos muchas ganas de celebrarlo contigo!',
+    rsvpDeclinedReceived:
+      'Hemos recibido tu respuesta. ¡Sentimos mucho que no puedas acompañarnos!',
     passwordProtected: 'Invitación protegida',
     passwordInstructions:
       'Introduce la contraseña para ver esta página de boda',

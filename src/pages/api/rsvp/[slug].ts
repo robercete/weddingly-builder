@@ -77,6 +77,7 @@ export const POST: APIRoute = async ({ params, request }) => {
           lastName: guest.lastName,
           maxAdults: guest.maxAdults,
           maxChildren: guest.maxChildren,
+          attending: guest.attending,
           attendingAdults: guest.attendingAdults,
           attendingChildren: guest.attendingChildren,
           dietaryRestrictions: guest.dietaryRestrictions,
@@ -91,6 +92,26 @@ export const POST: APIRoute = async ({ params, request }) => {
       return json({ error: 'Invalid RSVP action' }, 400);
     }
 
+    if (data.guestId !== guest.id) {
+      return json({ error: 'Invalid RSVP response' }, 400);
+    }
+
+    if (data.attending === false) {
+      const updatedGuest = await prisma.weddingGuest.update({
+        where: { id: guest.id },
+        data: {
+          attendingAdults: 0,
+          attendingChildren: 0,
+          attending: false,
+          dietaryRestrictions: null,
+          respondedAt: new Date(),
+        },
+        select: { respondedAt: true },
+      });
+
+      return json({ success: true, respondedAt: updatedGuest.respondedAt });
+    }
+
     const adults = data.adults;
     const children = data.children;
     const dietaryRestrictions =
@@ -100,13 +121,13 @@ export const POST: APIRoute = async ({ params, request }) => {
     const email = typeof data.email === 'string' ? data.email.trim() : '';
     const message = typeof data.message === 'string' ? data.message.trim() : '';
     if (
-      data.guestId !== guest.id ||
       !Number.isInteger(adults) ||
       !Number.isInteger(children) ||
       (adults as number) < 0 ||
       (children as number) < 0 ||
       (adults as number) > guest.maxAdults ||
       (children as number) > guest.maxChildren ||
+      (data.attending === true && (adults as number) + (children as number) === 0) ||
       dietaryRestrictions.length > 1000 ||
       email.length > 254 ||
       message.length > 2000 ||
