@@ -152,6 +152,29 @@ export default function GuestManager() {
     return <div className="py-10 text-center">Cargando invitados...</div>;
   }
 
+  const confirmedYes = guests.filter(
+    (guest) => guest.respondedAt && guest.attending === true,
+  );
+  const confirmedNo = guests.filter(
+    (guest) => guest.respondedAt && guest.attending === false,
+  );
+  const confirmedAdults = confirmedYes.reduce(
+    (sum, guest) => sum + (guest.attendingAdults ?? 0),
+    0,
+  );
+  const confirmedChildren = confirmedYes.reduce(
+    (sum, guest) => sum + (guest.attendingChildren ?? 0),
+    0,
+  );
+  const maxAdultsTotal = guests.reduce(
+    (sum, guest) => sum + guest.maxAdults,
+    0,
+  );
+  const maxChildrenTotal = guests.reduce(
+    (sum, guest) => sum + guest.maxChildren,
+    0,
+  );
+
   return (
     <div className="space-y-6">
       <section className="rounded-lg border bg-white p-5">
@@ -243,8 +266,30 @@ export default function GuestManager() {
       </section>
 
       <section className="overflow-hidden rounded-lg border bg-white">
-        <div className="flex items-center justify-between gap-4 border-b px-5 py-4">
-          <h2 className="text-lg font-semibold">Lista de invitados ({guests.length})</h2>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <h2 className="text-lg font-semibold">
+              Lista de invitados ({guests.length})
+            </h2>
+            <span className="rounded-full border border-green-200 bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
+              Sí: {confirmedYes.length}
+            </span>
+            <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
+              No: {confirmedNo.length}
+            </span>
+            <span
+              className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-700"
+              title="Adultos confirmados / pases máximos de adultos"
+            >
+              Adultos: {confirmedAdults} / {maxAdultsTotal}
+            </span>
+            <span
+              className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-700"
+              title="Niños confirmados / pases máximos de niños"
+            >
+              Niños: {confirmedChildren} / {maxChildrenTotal}
+            </span>
+          </div>
           <Button
             type="button"
             variant="outline"
